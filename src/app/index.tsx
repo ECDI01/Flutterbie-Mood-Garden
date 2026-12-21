@@ -1,0 +1,7 @@
+import { Redirect } from 'expo-router';
+import { useStore } from '../lib/store';
+
+export default function Start() {
+  const { s } = useStore();
+  return <Redirect href={s.onboarded ? '/garden' : '/welcome'} />;
+}

@@ -1,0 +1,68 @@
+import React, { useEffect, useRef } from 'react';
+import { Animated, Easing, Pressable, StyleSheet, Text, TextProps, View, ViewProps } from 'react-native';
+import { SvgXml } from 'react-native-svg';
+import { useStore } from '../lib/store';
+import { C, F, R } from '../lib/theme';
+
+export function T({ style, weight = 'regular', ...p }: TextProps & { weight?: keyof typeof F }) {
+  return <Text {...p} style={[{ fontFamily: F[weight], color: C.ink, fontSize: 16 }, style]} />;
+}
+
+export function Card({ style, ...p }: ViewProps) {
+  return <View {...p} style={[styles.card, style]} />;
+}
+
+export function Button({ label, onPress, kind = 'main' }: { label: string; onPress: () => void; kind?: 'main' | 'soft' }) {
+  const { accent } = useStore();
+  const main = kind === 'main';
+  return (
+    <Pressable
+      accessibilityRole="button"
+      onPress={onPress}
+      style={({ pressed }) => [
+        styles.btn,
+        { backgroundColor: main ? accent.acc : accent.accs, transform: [{ scale: pressed ? 0.97 : 1 }] },
+      ]}>
+      <T weight="bold" style={{ color: main ? '#fff' : accent.acc2, fontSize: 17 }}>
+        {label}
+      </T>
+    </Pressable>
+  );
+}
+
+// A gentle float, like Flutterbie breathing.
+export function Bob({ children, size }: { children: React.ReactNode; size: number }) {
+  const v = useRef(new Animated.Value(0)).current;
+  useEffect(() => {
+    const loop = Animated.loop(
+      Animated.sequence([
+        Animated.timing(v, { toValue: 1, duration: 1800, easing: Easing.inOut(Easing.sin), useNativeDriver: true }),
+        Animated.timing(v, { toValue: 0, duration: 1800, easing: Easing.inOut(Easing.sin), useNativeDriver: true }),
+      ]),
+    );
+    loop.start();
+    return () => loop.stop();
+  }, [v]);
+  const translateY = v.interpolate({ inputRange: [0, 1], outputRange: [0, -size * 0.04] });
+  return <Animated.View style={{ transform: [{ translateY }] }}>{children}</Animated.View>;
+}
+
+export function Art({ xml, width, height }: { xml: string; width: number; height: number }) {
+  return <SvgXml xml={xml} width={width} height={height} />;
+}
+
+const styles = StyleSheet.create({
+  card: {
+    backgroundColor: C.card,
+    borderRadius: R.card,
+    padding: 18,
+    borderWidth: 1,
+    borderColor: C.border,
+    shadowColor: '#2a3a31',
+    shadowOpacity: 0.06,
+    shadowRadius: 10,
+    shadowOffset: { width: 0, height: 3 },
+    elevation: 1,
+  },
+  btn: { borderRadius: R.button, paddingVertical: 15, paddingHorizontal: 22, alignItems: 'center' },
+});

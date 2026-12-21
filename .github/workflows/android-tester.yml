@@ -1,0 +1,88 @@
+# Builds the Flutterbie Android tester app (an .apk file) on GitHub's computers.
+# No Expo account or EAS needed. Each successful build is published as a GitHub Release,
+# so the newest app is always at:
+#   https://github.com/ECDI01/Flutterbie-Mood-Garden/releases/latest/download/Flutterbie-tester.apk
+name: Android tester app
+
+on:
+  push:
+    branches: [main, 'claude/**']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: android-tester-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Install packages
+        run: npm ci
+
+      - name: Check the code
+        run: npx tsc --noEmit
+
+      - name: Give this build its own number (so updates install over the old app)
+        run: |
+          node -e '
+            const fs = require("fs");
+            const a = JSON.parse(fs.readFileSync("app.json"));
+            a.expo.android.versionCode = Number(process.env.GITHUB_RUN_NUMBER);
+            fs.writeFileSync("app.json", JSON.stringify(a, null, 2));
+          '
+
+      - name: Generate the Android project
+        run: npx expo prebuild --platform android --no-install --clean
+        env:
+          EXPO_NO_TELEMETRY: 1
+          CI: 1
+
+      - name: Build the app file
+        working-directory: android
+        run: ./gradlew assembleRelease --no-daemon -PreactNativeArchitectures=arm64-v8a,armeabi-v7a
+        env:
+          EXPO_NO_TELEMETRY: 1
+          NODE_ENV: production
+
+      - name: Name the app file
+        run: |
+          VERSION=$(node -p 'require("./app.json").expo.version')
+          echo "VERSION=$VERSION" >> "$GITHUB_ENV"
+          cp android/app/build/outputs/apk/release/app-release.apk Flutterbie-tester.apk
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Flutterbie-tester-${{ env.VERSION }}-build${{ github.run_number }}
+          path: Flutterbie-tester.apk
+
+      - name: Publish as a download
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: tester-${{ env.VERSION }}-build${{ github.run_number }}
+          name: Flutterbie tester ${{ env.VERSION }} (build ${{ github.run_number }})
+          target_commitish: ${{ github.sha }}
+          make_latest: true
+          prerelease: false
+          body: |
+            Tester version of Flutterbie: Mood Garden for Android.
+            On your phone, tap **Flutterbie-tester.apk** below to download it, then open it to install.
+          files: Flutterbie-tester.apk
