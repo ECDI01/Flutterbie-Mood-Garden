@@ -1,3 +1,4 @@
+import { router } from 'expo-router';
 import { useState } from 'react';
 import { TextInput, View } from 'react-native';
 import { SvgXml } from 'react-native-svg';
@@ -120,6 +121,15 @@ export function PalDetail({ kind, id, onClose, night }: { kind: Kind; id: string
           {kind === 'friends' ? 'Together' : ''} {r} {r === 1 ? 'time' : 'times'} in the last two weeks{last ? ` · last time ${last}` : ''}
         </T>
       </View>
+      {kind === 'friends' && (
+        <Button
+          label={`Send ${f.name} a thank-you seed`}
+          onPress={() => {
+            onClose();
+            router.push({ pathname: '/seed', params: { to: f.name, cat: 'people' } });
+          }}
+        />
+      )}
       <Button kind="soft" label="Close" onPress={onClose} />
     </Sheet>
   );

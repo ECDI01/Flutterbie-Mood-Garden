@@ -133,6 +133,26 @@ export default function Garden() {
           </Pressable>
         )}
 
+        <View style={{ flexDirection: 'row', gap: 10 }}>
+          {([
+            ['rose', 'Send a thank-you seed', '/seed', false],
+            ['sun', 'Pressed flower album', '/album', !pro],
+          ] as const).map(([f, lab, href, lock]) => (
+            <Pressable key={href} onPress={() => router.push(href)} accessibilityRole="button" style={{ flex: 1 }}>
+              <Card style={{ gap: 4, flex: 1 }}>
+                <Art xml={miniFlowerSvg(f)} width={36} height={36} />
+                <T weight="heavy">{lab}</T>
+                {lock && (
+                  <T weight="bold" style={{ color: accent.acc2, fontSize: 12 }}>
+                    🔒 Pro
+                  </T>
+                )}
+              </Card>
+            </Pressable>
+          ))}
+        </View>
+
+
         {(['friends', 'acts'] as const).map((kind) => (
           <View key={kind} style={{ gap: 8 }}>
             <T weight="heavy" style={{ fontSize: 20, marginTop: 4 }}>
@@ -218,6 +238,16 @@ export default function Garden() {
               "{flower.text}"
             </T>
             <T style={{ color: C.soft, fontSize: 14 }}>Planted {fmtDate(new Date(flower.date + 'T12:00:00'))}</T>
+            <View style={{ alignSelf: 'stretch', marginTop: 8 }}>
+              <Button
+                label="Send as a thank-you seed"
+                onPress={() => {
+                  const k = flower.cat;
+                  setFlowerId(null);
+                  router.push({ pathname: '/seed', params: { cat: k } });
+                }}
+              />
+            </View>
           </View>
           )
         )}
