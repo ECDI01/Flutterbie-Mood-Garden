@@ -4,11 +4,12 @@ import { Pressable, View } from 'react-native';
 import { MoodIcon } from '../../components/MoodIcon';
 import { ProLock } from '../../components/ProLock';
 import { Screen } from '../../components/Screen';
-import { Card, T } from '../../components/ui';
+import { Card, T, PaleInk } from '../../components/ui';
 import { MOODS } from '../../lib/data';
 import { checkedInLast7, dayRecords, factors, gratitudeEffect, lowAfterPoorSleep, moodIndex, moodName } from '../../lib/insights';
 import { dayKey, useStore } from '../../lib/store';
 import { C } from '../../lib/theme';
+import { goPro } from '../../lib/goPro';
 
 function MoodCalendar({ byDate }: { byDate: Record<string, number> }) {
   const now = new Date();
@@ -35,7 +36,7 @@ function MoodCalendar({ byDate }: { byDate: Record<string, number> }) {
             <View key={i} style={{ width: '14.28%', aspectRatio: 1, padding: 2 }}>
               {d && (
                 <View style={{ flex: 1, borderRadius: 7, backgroundColor: m ? MOODS[moodIndex(m)].c : C.chip, alignItems: 'center', justifyContent: 'center' }}>
-                  <T weight="semibold" style={{ fontSize: 12, color: '#2a3a31' }}>
+                  <T weight="semibold" style={{ fontSize: 12, color: m ? '#2a3a31' : C.soft }}>
                     {d}
                   </T>
                 </View>
@@ -113,12 +114,12 @@ export default function Insights() {
 
   return (
     <Screen title="Insights">
-      <Card style={{ backgroundColor: '#eaf7ee', borderColor: '#d8eedd', gap: 4 }}>
+      <PaleInk><Card style={{ backgroundColor: '#eaf7ee', borderColor: '#d8eedd', gap: 4 }}>
         <T weight="bold" style={{ fontSize: 18 }}>
           You checked in {seven} of the last 7 days
         </T>
         <T style={{ fontSize: 14, color: '#556' }}>Every visit counts. No streaks to break, just a garden that's glad to see you.</T>
-      </Card>
+      </Card></PaleInk>
 
       <MoodCalendar byDate={byDate} />
 
@@ -136,7 +137,11 @@ export default function Insights() {
             Patterns appear after a week or two of check-ins with a few tags. Flutterbie is quietly taking notes.
           </T>
         )}
-        {!pro && <T style={{ color: C.soft, fontSize: 13 }}>Pro shows everything that lifts you.</T>}
+        {!pro && (
+          <T style={{ color: C.soft, fontSize: 13, textDecorationLine: 'underline' }} onPress={goPro}>
+            Pro shows everything that lifts you.
+          </T>
+        )}
       </Card>
 
       <ProLock title="What lifts you" blurb="See how every activity relates to your mood, the gratitude effect, sleep patterns and your mood over time.">
@@ -191,7 +196,7 @@ export default function Insights() {
           ['Year in Pixels', '/pixels'],
           ['Monthly recap', '/recap'],
         ].map(([n, href]) => (
-          <Pressable key={href} onPress={() => router.push(href as '/pixels')} style={{ flex: 1 }} accessibilityRole="button">
+          <Pressable key={href} onPress={() => (pro ? router.push(href as '/pixels') : goPro())} style={{ flex: 1 }} accessibilityRole="button">
             <Card style={{ gap: 4, minHeight: 76 }}>
               <T weight="bold">{n}</T>
               <T style={{ color: C.soft, fontSize: 13 }}>{pro ? 'Open ›' : '🔒 Pro'}</T>

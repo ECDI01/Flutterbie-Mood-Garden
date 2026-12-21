@@ -2,14 +2,21 @@ import React, { useEffect, useRef } from 'react';
 import { Animated, Easing, Pressable, StyleSheet, Text, TextProps, View, ViewProps } from 'react-native';
 import { SvgXml } from 'react-native-svg';
 import { useStore } from '../lib/store';
-import { C, F, R } from '../lib/theme';
+import { C, F, INK, R } from '../lib/theme';
+
+// Inside a pale card (memory bloom, seed card, celebration…) text stays dark even in the dark look.
+const InkCtx = React.createContext<string | null>(null);
+export function PaleInk({ children }: { children: React.ReactNode }) {
+  return <InkCtx.Provider value={INK}>{children}</InkCtx.Provider>;
+}
 
 export function T({ style, weight = 'regular', ...p }: TextProps & { weight?: keyof typeof F }) {
-  return <Text {...p} style={[{ fontFamily: F[weight], color: C.ink, fontSize: 16 }, style]} />;
+  const ink = React.useContext(InkCtx);
+  return <Text {...p} style={[{ fontFamily: F[weight], color: ink ?? C.ink, fontSize: 16 }, style]} />;
 }
 
 export function Card({ style, ...p }: ViewProps) {
-  return <View {...p} style={[styles.card, style]} />;
+  return <View {...p} style={[styles.card, { backgroundColor: C.card, borderColor: C.border }, style]} />;
 }
 
 export function Button({ label, onPress, kind = 'main', size = 1 }: { label: string; onPress: () => void; kind?: 'main' | 'soft'; size?: number }) {

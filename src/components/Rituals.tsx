@@ -8,6 +8,7 @@ import { C, F, R } from '../lib/theme';
 import { Chip } from './Chip';
 import { Sheet } from './Sheet';
 import { Art, Button, Card, T } from './ui';
+import { ProTag } from './ProTag';
 
 // Garden card: tap a ritual when it's done and the garden sparkles with dew.
 export function RitualsCard() {
@@ -111,8 +112,9 @@ export function RitualsSheet({ open, onClose }: { open: boolean; onClose: () => 
         <T style={{ color: C.soft }}>No rituals yet. Pick one below.</T>
       )}
       <T weight="heavy" style={{ fontSize: 17, marginTop: 4 }}>
-        Ideas to try {full ? '🔒 Pro' : ''}
+        Ideas to try
       </T>
+      {full && <ProTag onBeforeOpen={onClose} />}
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
         {RIT_LIB.filter((l) => !s.rits.some((r) => r.k === l.k)).map((l) => (
           <Chip key={l.k} label={`+ ${l.n}`} onPress={() => add(l.n, l.k)} />
@@ -139,7 +141,14 @@ export function RitualsSheet({ open, onClose }: { open: boolean; onClose: () => 
           />
         </View>
       ) : (
-        <T style={{ color: C.soft, fontSize: 14, lineHeight: 20 }}>Free includes up to 3 rituals. Pro lets you add as many as you like, write your own, and see how each one relates to your mood.</T>
+        <T
+          style={{ color: C.soft, fontSize: 14, lineHeight: 20, textDecorationLine: 'underline' }}
+          onPress={() => {
+            onClose();
+            router.push('/paywall');
+          }}
+        >
+          Free includes up to 3 rituals. Pro lets you add as many as you like, write your own, and see how each one relates to your mood.</T>
       )}
     </Sheet>
   );

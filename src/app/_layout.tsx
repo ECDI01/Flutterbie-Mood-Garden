@@ -14,7 +14,7 @@ import { LockScreen } from '../components/LockScreen';
 import { toast } from '../lib/feedback';
 import { applyReminder } from '../lib/reminders';
 import { StoreProvider, useStore } from '../lib/store';
-import { C } from '../lib/theme';
+import { applyAppearance, C } from '../lib/theme';
 
 SplashScreen.preventAutoHideAsync().catch(() => {});
 
@@ -37,11 +37,13 @@ function Gate() {
       }
     });
   }, [ready, want, s.reminderTime]);
+  applyAppearance(!!s.dark);
   if (!done) return null;
   return (
     <>
-      <StatusBar style="dark" />
-      <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: C.bg } }} />
+      <StatusBar style={s.dark ? 'light' : 'dark'} />
+      {/* Re-mount the screens when Appearance changes so every colour updates. */}
+      <Stack key={s.dark ? 'dark' : 'light'} screenOptions={{ headerShown: false, contentStyle: { backgroundColor: C.bg } }} />
       <LockScreen />
     </>
   );

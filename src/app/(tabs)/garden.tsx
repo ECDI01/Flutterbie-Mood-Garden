@@ -14,7 +14,7 @@ import { BEE_T, beeLevel, byCount, LADY_T, ladyLevel } from '../../lib/critters'
 import { daysBetween } from '../../lib/store';
 import { MoodIcon } from '../../components/MoodIcon';
 import { Sheet } from '../../components/Sheet';
-import { Art, Button, Card, T } from '../../components/ui';
+import { Art, Button, Card, T, PaleInk } from '../../components/ui';
 import { GardenView } from '../../garden/GardenView';
 import { gardenState, GardenMsg } from '../../garden/state';
 import { FlowerKind, miniFlowerSvg } from '../../lib/art';
@@ -22,6 +22,7 @@ import { catOf, MOODS } from '../../lib/data';
 import { success, toast } from '../../lib/feedback';
 import { dayKey, slotNow, useStore } from '../../lib/store';
 import { C, R } from '../../lib/theme';
+import { ProTag } from '../../components/ProTag';
 
 const fmtDate = (d: Date, o: Intl.DateTimeFormatOptions = { weekday: 'long', day: 'numeric', month: 'long' }) => d.toLocaleDateString('en-AU', o);
 
@@ -96,7 +97,11 @@ export default function Garden() {
         </View>
 
         <GardenView state={state} onMessage={onMessage} />
-        <T weight="semibold" style={{ color: C.soft, fontSize: 14, textAlign: 'center' }}>
+        <T
+          weight="semibold"
+          style={{ color: C.soft, fontSize: 14, textAlign: 'center', textDecorationLine: /\bPro\b/.test(msg) ? 'underline' : 'none' }}
+          onPress={/\bPro\b/.test(msg) ? () => router.push('/paywall') : undefined}
+        >
           {msg}
         </T>
 
@@ -141,13 +146,13 @@ export default function Garden() {
 
         {memory && (
           <Pressable onPress={() => setFlowerId(memory.id)} accessibilityRole="button">
-            <Card style={{ backgroundColor: '#fff8d6', borderColor: '#f3e3a0', flexDirection: 'row', gap: 12, alignItems: 'center' }}>
+            <PaleInk><Card style={{ backgroundColor: '#fff8d6', borderColor: '#f3e3a0', flexDirection: 'row', gap: 12, alignItems: 'center' }}>
               <Art xml={miniFlowerSvg(catOf(memory.cat).f as FlowerKind, true)} width={54} height={54} />
               <View style={{ flex: 1 }}>
                 <T weight="bold">A memory bloom!</T>
                 <T style={{ color: C.soft, fontSize: 14 }}>A flower from a year ago has turned gold. Tap to see it.</T>
               </View>
-            </Card>
+            </Card></PaleInk>
           </Pressable>
         )}
 
@@ -156,7 +161,7 @@ export default function Garden() {
             ['rose', 'Send a thank-you seed', '/seed', false],
             ['sun', 'Pressed flower album', '/album', !pro],
           ] as const).map(([f, lab, href, lock]) => (
-            <Pressable key={href} onPress={() => router.push(href)} accessibilityRole="button" style={{ flex: 1 }}>
+            <Pressable key={href} onPress={() => (lock ? router.push('/paywall') : router.push(href))} accessibilityRole="button" style={{ flex: 1 }}>
               <Card style={{ gap: 4, flex: 1 }}>
                 <Art xml={miniFlowerSvg(f)} width={36} height={36} />
                 <T weight="heavy">{lab}</T>
@@ -175,8 +180,8 @@ export default function Garden() {
           <View key={kind} style={{ gap: 8 }}>
             <T weight="heavy" style={{ fontSize: 20, marginTop: 4 }}>
               {kind === 'friends' ? "Friends' bees" : 'Exercise ladybirds'}
-              {pro ? '' : '  🔒 Pro'}
             </T>
+            {!pro && <View style={{ alignItems: 'flex-start' }}><ProTag /></View>}
             {pro ? (
               <List>
                 {byCount(s[kind]).map((f) => (

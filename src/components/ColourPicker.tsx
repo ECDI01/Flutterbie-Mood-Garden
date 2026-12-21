@@ -6,17 +6,19 @@ import { mascotSvg, Member, nameOf, nextNew, stageOf } from '../lib/lifecycle';
 import { useStore } from '../lib/store';
 import { C } from '../lib/theme';
 import { T } from './ui';
+import { goPro } from '../lib/goPro';
 
 // Pro: choose a butterfly's colours. Sets another butterfly wears are labelled with its name.
 // Butterflies are never shown greyed or faded.
-export function ColourPicker({ i }: { i: number }) {
+export function ColourPicker({ i, onPro }: { i: number; onPro?: () => void }) {
   const { s, pro, days, accent, update } = useStore();
   const m = s.fam[i];
   if (!m) return null;
   const st = stageOf(m, days);
   const set = (g: number) => {
     if (!pro) {
-      toast('Choosing colours comes with Pro');
+      onPro?.();
+      goPro();
       return;
     }
     ensureGen(g);
@@ -56,7 +58,17 @@ export function ColourPicker({ i }: { i: number }) {
         {m.g >= 5 && card('own', mini(m), 'One of a kind', true, () => {})}
         {card('new', <T style={{ fontSize: 24 }}>✨</T>, 'Brand new', false, () => { set(nextNew(s.fam)); if (pro) toast('A brand-new colour combination ✨'); }, false, !pro)}
       </View>
-      <T style={{ color: C.soft, fontSize: 13 }}>
+      <T
+        style={{ color: C.soft, fontSize: 13, textDecorationLine: pro ? 'none' : 'underline' }}
+        onPress={
+          pro
+            ? undefined
+            : () => {
+                onPro?.();
+                goPro();
+              }
+        }
+      >
         {pro
           ? 'Pick a colour set, or tap Brand new for a combination no other butterfly has had.'
           : 'Free butterflies wear Buttercup. Pro lets you choose colours, or get a brand-new combination for each new caterpillar.'}

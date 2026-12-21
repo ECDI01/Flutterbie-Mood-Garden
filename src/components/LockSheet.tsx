@@ -8,6 +8,8 @@ import { List, ListRow } from './ListRow';
 import { PinDots, PinPad } from './PinPad';
 import { Sheet } from './Sheet';
 import { Button, Card, T } from './ui';
+import { ProTag } from './ProTag';
+import { goPro } from '../lib/goPro';
 
 type Step = { type: 'pin' | 'pw'; first?: string } | null;
 
@@ -29,7 +31,8 @@ export function LockSheet({ open, onClose }: { open: boolean; onClose: () => voi
 
   const start = (type: 'pin' | 'pw') => {
     if (type === 'pw' && !pro) {
-      toast('A password is part of Flutterbie Pro');
+      onClose();
+      goPro();
       return;
     }
     setStep({ type });
@@ -117,11 +120,7 @@ export function LockSheet({ open, onClose }: { open: boolean; onClose: () => voi
           onPress={() => start('pw')}
           last
           right={
-            pro ? undefined : (
-              <T weight="bold" style={{ color: accent.acc2, fontSize: 13 }}>
-                🔒 Pro
-              </T>
-            )
+            pro ? undefined : <ProTag onBeforeOpen={onClose} />
           }
         />
       </List>

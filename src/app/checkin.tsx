@@ -15,6 +15,7 @@ import { success, tap, toast } from '../lib/feedback';
 import { pickPhoto } from '../lib/photos';
 import { dayKey, newId, slotNow, useStore, When } from '../lib/store';
 import { C, F, R } from '../lib/theme';
+import { goPro } from '../lib/goPro';
 
 export default function CheckIn() {
   const { s, pro, accent, update, saveCheckIn } = useStore();
@@ -40,7 +41,7 @@ export default function CheckIn() {
 
   const addPhoto = async () => {
     if (!pro && photoToday && !photo) {
-      toast('Free includes 1 photo a day. Pro adds as many as you like.');
+      goPro();
       return;
     }
     const p = await pickPhoto();
@@ -137,7 +138,7 @@ export default function CheckIn() {
           {allTags.map((t) => (
             <Chip key={t.k} label={t.n} on={tags.includes(t.k)} onPress={() => toggle(tags, setTags, t.k)} />
           ))}
-          <Chip label="+ Custom tag" lock={!pro} onPress={() => (pro ? setTagSheet(true) : toast('Custom tags come with Pro'))} />
+          <Chip label="+ Custom tag" lock={!pro} onPress={() => (pro ? setTagSheet(true) : goPro())} />
         </View>
 
         {tags.includes('exercise') && (
@@ -145,9 +146,9 @@ export default function CheckIn() {
             <H2 lock={!pro}>What did you do?</H2>
             <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
               {byCount(s.acts).map((f) => (
-                <Chip key={f.id} label={f.name} on={acts.includes(f.id)} onPress={() => (pro ? toggle(acts, setActs, f.id) : toast('Exercise ladybirds come with Pro'))} />
+                <Chip key={f.id} label={f.name} on={acts.includes(f.id)} onPress={() => (pro ? toggle(acts, setActs, f.id) : goPro())} />
               ))}
-              <Chip label="+ Add activity" onPress={() => (pro ? setManage('acts') : toast('Exercise ladybirds come with Pro'))} />
+              <Chip label="+ Add activity" onPress={() => (pro ? setManage('acts') : goPro())} />
             </View>
           </>
         )}
@@ -155,9 +156,9 @@ export default function CheckIn() {
         <H2 lock={!pro}>Who were you with?</H2>
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
           {byCount(s.friends).map((f) => (
-            <Chip key={f.id} label={f.name} on={pals.includes(f.id)} onPress={() => (pro ? toggle(pals, setPals, f.id) : toast("Friends' bees come with Pro"))} />
+            <Chip key={f.id} label={f.name} on={pals.includes(f.id)} onPress={() => (pro ? toggle(pals, setPals, f.id) : goPro())} />
           ))}
-          <Chip label="+ Add friend" onPress={() => (pro ? setManage('friends') : toast("Friends' bees come with Pro"))} />
+          <Chip label="+ Add friend" onPress={() => (pro ? setManage('friends') : goPro())} />
         </View>
 
         <H2 optional>A few words</H2>
@@ -238,7 +239,7 @@ function H2({ children, optional, lock }: { children: React.ReactNode; optional?
         </T>
       ) : null}
       {lock ? (
-        <T weight="bold" style={{ fontSize: 14, color: C.soft }}>
+        <T weight="bold" style={{ fontSize: 14, color: C.soft, textDecorationLine: 'underline' }} onPress={goPro}>
           {'  '}🔒 Pro
         </T>
       ) : null}

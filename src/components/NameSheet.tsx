@@ -43,7 +43,7 @@ export function NameSheet({ i, onClose }: { i: number | null; onClose: () => voi
               <T weight="heavy" style={{ fontSize: 17 }}>
                 Colours
               </T>
-              <ColourPicker i={i} />
+              <ColourPicker i={i} onPro={onClose} />
             </>
           )}
           <Button

@@ -5,7 +5,7 @@ import { Platform, Pressable, ScrollView, ViewInstance, Share, TextInput, View }
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { captureRef } from 'react-native-view-shot';
 import { Chip } from '../components/Chip';
-import { Art, Button, T } from '../components/ui';
+import { Art, Button, T, PaleInk } from '../components/ui';
 import { butterflyOpenSvg, FlowerKind, miniFlowerSvg } from '../lib/art';
 import { catOf, CATS } from '../lib/data';
 import { toast } from '../lib/feedback';
@@ -57,7 +57,7 @@ export default function Seed() {
         </T>
         <T style={{ color: C.soft, marginTop: -4 }}>Make a little flower card for someone you're grateful for.</T>
 
-        <View ref={card} collapsable={false} style={{ borderRadius: 20, padding: 22, backgroundColor: '#fff6dc', alignItems: 'center', gap: 4 }}>
+        <PaleInk><View ref={card} collapsable={false} style={{ borderRadius: 20, padding: 22, backgroundColor: '#fff6dc', alignItems: 'center', gap: 4 }}>
           <T weight="heavy" style={{ fontSize: 14, color: '#8a6a7a' }}>
             A thank-you seed for
           </T>
@@ -74,7 +74,7 @@ export default function Seed() {
               Grown in Flutterbie: Mood Garden
             </T>
           </View>
-        </View>
+        </View></PaleInk>
 
         <T weight="heavy" style={{ fontSize: 20, marginTop: 8 }}>
           Who is it for?

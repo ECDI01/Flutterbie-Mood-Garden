@@ -2,7 +2,7 @@ import { router } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { Art, Bob, Button, Card, T } from '../components/ui';
+import { Art, Bob, Button, Card, T, PaleInk } from '../components/ui';
 import { butterflyOpenSvg } from '../lib/art';
 import { success, toast } from '../lib/feedback';
 import { focus } from '../lib/lifecycle';
@@ -91,14 +91,14 @@ export default function Paywall() {
                 close();
               }}
             />
-            <Card style={{ backgroundColor: '#fff8d6', borderColor: '#f3e3a0' }}>
+            <PaleInk><Card style={{ backgroundColor: '#fff8d6', borderColor: '#f3e3a0' }}>
               <T style={{ fontSize: 13, lineHeight: 19 }}>
                 <T weight="bold" style={{ fontSize: 13 }}>
                   Tester app:
                 </T>{' '}
                 no money is taken. This button simply turns Pro on. Real purchases through Google Play arrive with the launch version.
               </T>
-            </Card>
+            </Card></PaleInk>
           </>
         )}
         <T style={{ color: C.soft, fontSize: 12, textAlign: 'center', lineHeight: 18 }}>

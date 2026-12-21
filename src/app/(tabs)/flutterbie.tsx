@@ -10,6 +10,7 @@ import { LIFE, Stage } from '../../lib/data';
 import { ageOf, focus, mascotSvg, nameOf, STAGE_N, stageOf } from '../../lib/lifecycle';
 import { useStore } from '../../lib/store';
 import { C } from '../../lib/theme';
+import { ProTag } from '../../components/ProTag';
 
 const STAGES: [Stage, string, string][] = [
   ['caterpillar', 'Tiny caterpillar', 'Where every life cycle begins.'],
@@ -94,8 +95,8 @@ export default function Flutterbie() {
 
       <T weight="heavy" style={{ fontSize: 20 }}>
         Colours for {N}
-        {pro ? '' : '  🔒 Pro'}
       </T>
+      {!pro && <ProTag />}
       <ColourPicker i={s.fam.length - 1} />
 
       {(st === 'butterfly' || st === 'flown') && <Button kind="soft" label="Replay the emergence" onPress={() => setCelebrate('butterfly')} />}

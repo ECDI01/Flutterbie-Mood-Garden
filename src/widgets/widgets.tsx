@@ -53,7 +53,7 @@ export function WeekWidget({ s }: { s: Partial<AppState> | null }) {
   const base = { height: 'match_parent' as const, width: 'match_parent' as const, backgroundColor: BG as `#${string}`, borderRadius: 22, padding: 14 };
   if (!pro)
     return (
-      <FlexWidget {...open('garden')} style={{ ...base, alignItems: 'center', justifyContent: 'center', flexDirection: 'column' }}>
+      <FlexWidget {...open('paywall')} style={{ ...base, alignItems: 'center', justifyContent: 'center', flexDirection: 'column' }}>
         <T text="Your week in moods" size={15} bold />
         <T text="This widget is part of Flutterbie Pro" size={12} color={SOFT} />
       </FlexWidget>

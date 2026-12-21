@@ -20,6 +20,7 @@ import { clearLock } from '../../lib/lock';
 import { timeLabel } from '../../lib/reminders';
 import { useStore } from '../../lib/store';
 import { C, THEMES } from '../../lib/theme';
+import { goPro } from '../../lib/goPro';
 
 export default function Settings() {
   const { s, pro, days, accent, update, startFresh, testQuietDay, addTestDays } = useStore();
@@ -38,6 +39,11 @@ export default function Settings() {
       </List>
       <List>
         <ListRow title="Mood scale" sub={s.scale[0].toUpperCase() + s.scale.slice(1)} onPress={() => setSheet('scale')} />
+        <ListRow
+          title="Appearance"
+          sub={s.dark ? 'Dark' : 'Light'}
+          right={<Switch value={s.dark} onValueChange={(v) => update({ dark: v })} trackColor={{ true: accent.acc, false: '#d5ddd7' }} thumbColor="#fff" />}
+        />
         <ListRow
           title="Reminders"
           sub={s.reminder ? `${timeLabel(s.reminderTime)} · tap to change the time` : 'Off'}
@@ -100,7 +106,7 @@ export default function Settings() {
               <Pressable
                 key={t.k}
                 accessibilityLabel={`${t.n}${locked ? ', Pro' : ''}`}
-                onPress={() => !locked && update({ theme: t.k })}
+                onPress={() => (locked ? goPro() : update({ theme: t.k }))}
                 style={{ alignItems: 'center', gap: 4 }}>
                 <View
                   style={{
@@ -161,7 +167,7 @@ export default function Settings() {
         <ListRow
           title="Backup & restore"
           sub={pro ? (s.bkLast ? `Last backup ${new Date(s.bkLast).toLocaleDateString('en-AU', { day: 'numeric', month: 'short' })}` : 'No backup yet') : 'Keep your garden safe if you change phones'}
-          onPress={() => setSheet('backup')}
+          onPress={() => (pro ? setSheet('backup') : goPro())}
           right={
             pro ? undefined : (
               <T weight="bold" style={{ color: accent.acc2, fontSize: 13 }}>

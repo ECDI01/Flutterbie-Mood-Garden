@@ -5,7 +5,7 @@ import { focus, mascotSvg, nameOf } from '../lib/lifecycle';
 import { useStore } from '../lib/store';
 import { C } from '../lib/theme';
 import { NameSheet } from './NameSheet';
-import { Art, Button, T } from './ui';
+import { Art, Button, T, PaleInk } from './ui';
 
 const PETALS = ['#f6a8c0', '#ffe08a', '#a8d8f0', '#9fdcb4'];
 
@@ -67,7 +67,7 @@ export function Celebration() {
 
   return (
     <>
-      <Modal visible={!!celebrate} animationType="fade" statusBarTranslucent onRequestClose={() => setCelebrate('')}>
+      <Modal visible={!!celebrate} animationType="fade" statusBarTranslucent onRequestClose={() => setCelebrate('')}><PaleInk>
         <View style={{ flex: 1, backgroundColor: '#ffffff', alignItems: 'center', justifyContent: 'center', padding: 28, gap: 12 }}>
           {Array.from({ length: 26 }, (_, i) => (
             <Petal key={i} i={i} w={width} h={height} />
@@ -90,7 +90,7 @@ export function Celebration() {
             />
           </View>
         </View>
-      </Modal>
+      </PaleInk></Modal>
       <NameSheet i={naming} onClose={() => setNaming(null)} />
     </>
   );

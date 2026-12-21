@@ -24,15 +24,56 @@ function render() {
     : night() ? (pro() ? `${S.today.grat || 0} good ${S.today.grat === 1 ? 'thing' : 'things'} today, ${S.today.grat === 1 ? 'one firefly' : 'a firefly for each'}.` : 'The night garden and fireflies come with Pro.')
     : w === 'sun' ? (stg === 'butterfly' ? `${nameOf(focus())} is resting on a stem, warming ${her()} wings in the sun.` : `${nameOf(focus())} is inching from flower to flower.`)
     : w === 'storm' ? `A stormy day. ${nameOf(focus())} is tucked up safe under ${her()} leaf. Storms pass, and the rain helps your garden grow.`
-    : w === 'rain' ? `Soft rain today. ${nameOf(focus())} is sipping a raindrop under ${her()} leaf.`
-    : `A cosy, cloudy day. ${nameOf(focus())} is sheltering under ${her()} leaf.`;
+    : w === 'rain' ? (stg === 'caterpillar' ? `Soft rain today. ${nameOf(focus())} is inching through the wet grass, sipping raindrops.` : `Soft rain today. ${nameOf(focus())} is sipping a raindrop under ${her()} leaf.`)
+    : stg === 'caterpillar' ? `A cosy, cloudy day. ${nameOf(focus())} is slowly inching around the garden.` : `A cosy, cloudy day. ${nameOf(focus())} is sheltering under ${her()} leaf.`;
   const gbox = `<div class="garden" id="garden" style="aspect-ratio:${gw()}/420">${gardenSVG()}${free}${dewHTML()}${ladiesHTML()}${beesHTML()}${fly}${can}${S.full ? '' : '<button class="gbtn" data-gfull aria-label="Full screen garden"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>'}</div>`;
   if (S.full) {
     const sc = skyCol(), dk = night() || weatherNow() === 'storm';
     $('root').innerHTML = `<div class="gfull" style="background:${sc}">${S.land ? '' : `<div class="gsky">${gardenSVG({ sky: 1, h: 380 })}${orbHTML()}</div>`}<div class="gtop" style="top:${(S.padTop || 0) + 12}px${S.land ? ';left:150px;right:20px' : ''}"><div class="gmsg" style="color:${dk ? '#eef2ff' : '#2a3a31'}">${msg}</div><button class="gbtn" data-gland aria-label="Rotate" style="margin-right:8px"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="3" width="10" height="18" rx="2" transform="rotate(${S.land ? 0 : 90} 12 12)"/><path d="M3 8a9 9 0 0 1 5-5M21 16a9 9 0 0 1-5 5"/></svg></button><button class="gbtn" data-gexit aria-label="Close full screen"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>${gbox}</div>`;
   } else $('root').innerHTML = gbox;
-  placeFly();
+  placeMascot();
   post({ type: 'status', msg, night: night(), season: seasonNow() });
+}
+
+// Where the focus caterpillar / chrysalis / butterfly sits (Casey's rules, 21 Dec):
+// caterpillars always stay on the ground and crawl around the garden (asleep on the ground at night);
+// a chrysalis is small and hangs from a tree branch, wiggling for 1 second every 5 seconds.
+function placeMascot() {
+  clearInterval(flyTimer); clearTimeout(flyTimer);
+  const el = $('fly'); if (!el) return;
+  const stg = stageNow(), GW = gw();
+  const set = (x, y) => { el.style.left = x / GW * 100 + '%'; el.style.top = y / 420 * 100 + '%'; };
+  if (stg === 'flown') return;
+  if (stg === 'chrysalis') {
+    // Hang under the canopy of the middle tree on the back hill (same spots as treesSVG).
+    const [xn, sc] = GW > 390 ? [0.6, 0.9] : [0.66, 0.8];
+    const x = xn * GW, b = hillY(xn) + 7, cy = b - 34 * sc, r = 21 * sc;
+    el.classList.add('chrys'); el.style.transition = 'none';
+    el.style.width = '26px'; el.style.height = '31px'; el.style.margin = '0 0 0 -13px';
+    set(x + r * 0.75, cy + r * 0.45);
+    return;
+  }
+  if (stg === 'butterfly') { placeFly(); return; }
+  // Caterpillar: on the ground, always.
+  el.classList.add('cat');
+  let [cx, cy] = S._cat || [200, 372];
+  el.style.transition = 'none'; set(cx, cy);
+  if (resting() || night()) return; // tucked up asleep on the ground
+  if (weatherNow() === 'storm') { set(40, 300); return; } // safe under the big leaf until the storm passes
+  const fl = S.flowers.filter((f) => pro() || !isMemory(f)).slice(-40);
+  const pts = fl.map((f, i) => { const p = flowerPos(i); return [p[0], p[1], f]; });
+  const slow = weatherNow() === 'sun' ? 22 : 14; // a little slower on grey days
+  const step = () => {
+    if (!document.body.contains(el)) return;
+    const nx = 30 + Math.random() * (GW - 60), ny = 338 + Math.random() * 58;
+    const t = Math.max(3, Math.hypot(nx - cx, ny - cy) / slow);
+    el.classList.toggle('left', nx < cx);
+    el.style.transition = `left ${t}s linear, top ${t}s linear`; set(nx, ny); cx = nx; cy = ny; S._cat = [nx, ny];
+    const near = pts.reduce((b2, p) => (!b2 || Math.abs(p[0] - nx) < Math.abs(b2[0] - nx) ? p : b2), null);
+    if (near) setTimeout(() => boost(near[2]), t * 1000 - 1800);
+    flyTimer = setTimeout(step, t * 1000 + 900);
+  };
+  flyTimer = setTimeout(step, 300);
 }
 
 window.flutterbieSet = (state) => { Object.assign(S, state); render(); };

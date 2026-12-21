@@ -10,6 +10,7 @@ import { Button, Card, T } from '../../components/ui';
 import { TAGS, WHEEL } from '../../lib/data';
 import { dayKey, useStore } from '../../lib/store';
 import { C, F, R } from '../../lib/theme';
+import { goPro } from '../../lib/goPro';
 
 type Item = { kind: 'j' | 'c'; id: string; date: string; at: string; mood: number | null; title: string; text: string; tags: string[]; feeling: string; photo: string | null };
 
@@ -66,7 +67,9 @@ export default function Journal() {
           style={{ backgroundColor: C.card, borderRadius: R.button, borderWidth: 1, borderColor: C.border, padding: 12, fontFamily: F.regular, fontSize: 16, color: C.ink }}
         />
       ) : (
-        <T style={{ color: C.soft, fontSize: 13 }}>Search and "On this day" come with Pro.</T>
+        <T style={{ color: C.soft, fontSize: 13, textDecorationLine: 'underline' }} onPress={goPro}>
+          Search and "On this day" come with Pro.
+        </T>
       )}
       {items.length === 0 && (
         <Card style={{ gap: 6 }}>

@@ -9,6 +9,7 @@ export function ProLock({ title, blurb, children }: { title: string; blurb: stri
   const { pro, accent } = useStore();
   if (pro) return <>{children}</>;
   return (
+    <Pressable onPress={() => router.push('/paywall')} accessibilityRole="button" accessibilityHint="Opens the Pro page">
     <Card style={{ gap: 6, backgroundColor: accent.accs, borderColor: accent.accs }}>
       <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
         <T weight="bold" style={{ fontSize: 17 }}>
@@ -19,11 +20,12 @@ export function ProLock({ title, blurb, children }: { title: string; blurb: stri
         </T>
       </View>
       <T style={{ color: C.ink, fontSize: 14, lineHeight: 20 }}>{blurb}</T>
-      <Pressable onPress={() => router.push('/paywall')} accessibilityRole="button" style={{ alignSelf: 'flex-start', marginTop: 4, backgroundColor: accent.acc, borderRadius: 999, paddingHorizontal: 14, paddingVertical: 7 }}>
+      <View style={{ alignSelf: 'flex-start', marginTop: 4, backgroundColor: accent.acc, borderRadius: 999, paddingHorizontal: 14, paddingVertical: 7 }}>
         <T weight="bold" style={{ color: '#fff', fontSize: 14 }}>
           See Pro
         </T>
-      </Pressable>
+      </View>
     </Card>
+    </Pressable>
   );
 }

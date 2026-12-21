@@ -7,6 +7,7 @@ import { Card, T } from '../components/ui';
 import { CALM, Calm, CALM_LEN, RELAX } from '../lib/calm';
 import { daysBetween, dayKey, useStore } from '../lib/store';
 import { C } from '../lib/theme';
+import { goPro } from '../lib/goPro';
 
 function Tracker() {
   const { s, pro, accent } = useStore();
@@ -79,7 +80,9 @@ function Tracker() {
           </T>
         </View>
       ) : (
-        <T style={{ color: C.soft, fontSize: 13, marginTop: 4 }}>Pro shows which exercises relax you most, plus your full history.</T>
+        <T style={{ color: C.soft, fontSize: 13, marginTop: 4, textDecorationLine: 'underline' }} onPress={goPro}>
+          Pro shows which exercises relax you most, plus your full history.
+        </T>
       )}
     </Card>
   );

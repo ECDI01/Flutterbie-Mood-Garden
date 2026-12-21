@@ -66,6 +66,7 @@ export type AppState = {
   calmLog: CalmEntry[];
   voice: 'f' | 'm'; // meditation voice
   calmMin: number; // chosen length in minutes
+  dark: boolean; // Appearance: dark
   firstOpened: string;
 };
 
@@ -140,6 +141,7 @@ const fresh = (): AppState => ({
   calmLog: [],
   voice: 'f',
   calmMin: 1,
+  dark: false,
   firstOpened: today(),
 });
 
@@ -200,9 +202,20 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   const [celebrate, setCelebrate] = useState<Celebration>('');
   const addTestDays = useCallback(
     (n: number) => {
-      const next = advance(s, s.checkInDays.length + s.testDays + n, s.proTest);
-      setS((prev) => ({ ...prev, testDays: prev.testDays + n, fam: next.fam }));
-      if (next.kind) setCelebrate(next.kind);
+      // Step one day at a time and stop at a milestone, so a jump never skips the take-off
+      // (the butterfly always flies first; the new caterpillar comes the next check-in day).
+      const base = s.checkInDays.length + s.testDays;
+      let st = s;
+      let k = 0;
+      let kind: Celebration = '';
+      while (k < n && !kind) {
+        k++;
+        const next = advance(st, base + k, s.proTest);
+        st = { ...st, testDays: s.testDays + k, fam: next.fam };
+        kind = next.kind;
+      }
+      setS((prev) => ({ ...prev, testDays: st.testDays, fam: st.fam }));
+      if (kind) setCelebrate(kind);
     },
     [s],
   );
@@ -298,9 +311,10 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
 
   const pro = s.proTest;
   const accent = useMemo(() => {
-    const t = THEMES.find((x) => x.k === s.theme) || THEMES[0];
-    return t.pro && !pro ? THEMES[0] : t;
-  }, [s.theme, pro]);
+    const f = THEMES.find((x) => x.k === s.theme) || THEMES[0];
+    const t = f.pro && !pro ? THEMES[0] : f;
+    return s.dark ? { ...t, accs: t.accd, acc2: t.accl } : t;
+  }, [s.theme, pro, s.dark]);
 
   const value = useMemo(
     () => ({ ready, s, pro, accent, update, saveCheckIn, saveJournal, deleteJournal, deleteCheckIn, plantGratitude, testQuietDay, days, celebrate, setCelebrate, addTestDays, pendingSheet, setPendingSheet, startFresh, replaceAll, tickRitual, logCalm, rateCalm }),
