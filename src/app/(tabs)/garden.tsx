@@ -1,48 +1,126 @@
-import { View } from 'react-native';
-import { ComingSoon } from '../../components/ComingSoon';
-import { Screen } from '../../components/Screen';
-import { Art, Bob, Card, T } from '../../components/ui';
 import { router } from 'expo-router';
-import { caterpillarSvg } from '../../lib/art';
-import { MOODS } from '../../lib/data';
-import { dayKey, useStore } from '../../lib/store';
-import { Button } from '../../components/ui';
-import { C } from '../../lib/theme';
+import { useCallback, useMemo, useState } from 'react';
+import { Pressable, View } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import { ScrollView } from 'react-native';
+import { Chip } from '../../components/Chip';
+import { MoodIcon } from '../../components/MoodIcon';
+import { Sheet } from '../../components/Sheet';
+import { Art, Button, Card, T } from '../../components/ui';
+import { GardenView } from '../../garden/GardenView';
+import { gardenState, GardenMsg } from '../../garden/state';
+import { FlowerKind, miniFlowerSvg } from '../../lib/art';
+import { catOf, MOODS } from '../../lib/data';
+import { success, toast } from '../../lib/feedback';
+import { dayKey, slotNow, useStore } from '../../lib/store';
+import { C, R } from '../../lib/theme';
 
-const greeting = () => {
-  const h = new Date().getHours();
-  return h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening';
-};
+const fmtDate = (d: Date, o: Intl.DateTimeFormatOptions = { weekday: 'long', day: 'numeric', month: 'long' }) => d.toLocaleDateString('en-AU', o);
 
 export default function Garden() {
-  const { s } = useStore();
-  const todays = s.checkIns.filter((c) => c.date === dayKey());
-  const m = todays.length ? todays[todays.length - 1].mood : null;
-  const msg =
-    m == null
-      ? 'Flutterbie is settling into your garden. How are you today?'
-      : m >= 4
-        ? 'Sunshine today. Flutterbie is inching from flower to flower.'
-        : m === 3
-          ? 'A cosy, cloudy day. Flutterbie is sheltering under her leaf.'
-          : m === 2
-            ? 'Soft rain today. Flutterbie is sipping a raindrop under her leaf.'
-            : 'A stormy day. Flutterbie is tucked up safe under her leaf. Storms pass, and the rain helps your garden grow.';
+  const { s, pro, accent, saveCheckIn } = useStore();
+  const [msg, setMsg] = useState('');
+  const [night, setNight] = useState(false);
+  const [flowerId, setFlowerId] = useState<string | null>(null);
+  const state = useMemo(() => gardenState(s, pro), [s, pro]);
+  const t = dayKey();
+  const todays = s.checkIns.filter((c) => c.date === t);
+  const mood = todays.length ? todays[todays.length - 1].mood : null;
+  const slot = slotNow();
+  const greet = slot === 'evening' ? 'Good evening' : slot === 'afternoon' ? 'Good afternoon' : 'Good morning';
+
+  const onMessage = useCallback((m: GardenMsg) => {
+    if (m.type === 'status') {
+      setMsg(m.msg);
+      setNight(m.night);
+    } else if (m.type === 'flower') setFlowerId(m.id);
+  }, []);
+
+  const quick = (level: number) => {
+    const { low, showSupport } = saveCheckIn({ when: slot, mood: level, core: null, subs: [], tags: [], note: '', photo: null });
+    success();
+    if (!showSupport) toast(low ? `${MOODS[level - 1].n} logged. A little rain for the garden 💧` : `${MOODS[level - 1].n} logged · tap + to add more`);
+  };
+
+  const flower = s.flowers.find((f) => f.id === flowerId);
+  const counts: Record<string, number> = {};
+  s.flowers.slice(-10).forEach((f) => (counts[f.cat] = (counts[f.cat] || 0) + 1));
+  const top = Object.entries(counts).sort((a, b) => b[1] - a[1])[0];
+
   return (
-    <Screen title={greeting()}>
-      <Card style={{ alignItems: 'center', paddingVertical: 28, backgroundColor: '#eaf6ff', borderColor: '#d6ecff' }}>
-        <Bob size={180}>
-          <Art xml={caterpillarSvg()} width={180} height={120} />
-        </Bob>
-        <View style={{ height: 22, alignSelf: 'stretch', backgroundColor: '#9fd8a6', borderRadius: 11, marginTop: -6 }} />
-      </Card>
-      <T style={{ color: C.soft, textAlign: 'center' }}>{msg}</T>
-      <T style={{ color: C.soft, textAlign: 'center', fontSize: 14 }}>
-        Rain bank {'●'.repeat(s.rain)}{'○'.repeat(5 - s.rain)}
-        {m != null ? `   ·   Today: ${MOODS[m - 1].n}` : ''}
-      </T>
-      {todays.length === 0 && <Button label="Check in" onPress={() => router.push('/checkin')} />}
-      <ComingSoon what="The gratitude garden, with flowers, weather and seasons," stage={4} />
-    </Screen>
+    <SafeAreaView edges={['top']} style={{ flex: 1, backgroundColor: C.bg }}>
+      <ScrollView contentContainerStyle={{ padding: 18, gap: 14, paddingBottom: 40 }}>
+        <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+          <View>
+            <T weight="bold" style={{ color: C.soft, fontSize: 14 }}>
+              {fmtDate(new Date())}
+            </T>
+            <T weight="heavy" style={{ fontSize: 28 }}>
+              {greet}
+            </T>
+          </View>
+          <Chip label="Need support?" onPress={() => router.push('/support')} />
+        </View>
+
+        <GardenView state={state} onMessage={onMessage} />
+        <T weight="semibold" style={{ color: C.soft, fontSize: 14, textAlign: 'center' }}>
+          {msg}
+        </T>
+
+        <Card style={{ gap: 10 }}>
+          <T weight="bold">How are you, right now?</T>
+          <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
+            {MOODS.map((m, l) => (
+              <Pressable
+                key={m.n}
+                onPress={() => quick(l + 1)}
+                accessibilityRole="button"
+                accessibilityLabel={`Log ${m.n}`}
+                style={{ alignItems: 'center', gap: 3, padding: 4, borderRadius: R.button, borderWidth: 2, borderColor: mood === l + 1 ? accent.acc : 'transparent', backgroundColor: mood === l + 1 ? accent.accs : 'transparent' }}>
+                <MoodIcon level={l} size={46} scale={s.scale} />
+                <T weight="semibold" style={{ fontSize: 12 }}>
+                  {m.n}
+                </T>
+              </Pressable>
+            ))}
+          </View>
+          <T style={{ color: C.soft, fontSize: 13, textAlign: 'center' }}>One tap logs it. Add more detail with the + button.</T>
+        </Card>
+
+        <Button label="Plant a gratitude" onPress={() => router.push('/gratitude')} />
+
+        <T weight="heavy" style={{ fontSize: 20, marginTop: 4 }}>
+          Garden notes
+        </T>
+        <Card>
+          {top ? (
+            <T style={{ lineHeight: 22 }}>
+              Your garden's been mostly <T weight="bold">{catOf(top[0]).n.toLowerCase()}</T> flowers lately ({catOf(top[0]).fn.toLowerCase()}s).{' '}
+              {top[0] === 'people' ? 'The people around you are clearly special.' : 'What a lovely thing to notice.'}
+            </T>
+          ) : (
+            <T style={{ lineHeight: 22 }}>Your garden is ready for its first flower. Plant a gratitude, big or small, and watch it grow.</T>
+          )}
+          <T style={{ color: C.soft, fontSize: 14, marginTop: 6 }}>
+            {s.flowers.length} {s.flowers.length === 1 ? 'flower' : 'flowers'} planted · tap any flower to read its entry
+          </T>
+        </Card>
+      </ScrollView>
+
+      <Sheet open={!!flower} onClose={() => setFlowerId(null)} title="">
+        {flower && (
+          <View style={{ alignItems: 'center', gap: 6 }}>
+            <Art xml={miniFlowerSvg(catOf(flower.cat).f as FlowerKind)} width={110} height={110} />
+            <T weight="heavy" style={{ color: C.soft, fontSize: 14 }}>
+              {catOf(flower.cat).fn} · {catOf(flower.cat).n}
+            </T>
+            <T weight="heavy" style={{ fontSize: 22, textAlign: 'center' }}>
+              "{flower.text}"
+            </T>
+            <T style={{ color: C.soft, fontSize: 14 }}>Planted {fmtDate(new Date(flower.date + 'T12:00:00'))}</T>
+          </View>
+        )}
+      </Sheet>
+    </SafeAreaView>
   );
 }

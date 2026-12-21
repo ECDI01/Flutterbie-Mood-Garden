@@ -57,3 +57,17 @@ export const PROMPTS = [
   'Describe a moment you would like to keep.',
   'What is one thing you are looking forward to?',
 ];
+
+// Gratitude categories and their flowers. The first four are free.
+export const CATS = [
+  { k: 'people', n: 'People', f: 'rose', fn: 'Rose', pro: false },
+  { k: 'nature', n: 'Nature', f: 'wild', fn: 'Wildflower', pro: false },
+  { k: 'joys', n: 'Small joys', f: 'daisy', fn: 'Daisy', pro: false },
+  { k: 'achieve', n: 'Achievements', f: 'sun', fn: 'Sunflower', pro: false },
+  { k: 'growth', n: 'Learning & growth', f: 'tulip', fn: 'Tulip', pro: true },
+  { k: 'body', n: 'Health & self-care', f: 'lavender', fn: 'Lavender', pro: true },
+  { k: 'home', n: 'Home & comfort', f: 'bluebell', fn: 'Bluebell', pro: true },
+  { k: 'pets', n: 'Pets & animals', f: 'poppy', fn: 'Poppy', pro: true },
+  { k: 'kind', n: 'Kindness', f: 'forget', fn: 'Forget-me-not', pro: true },
+] as const;
+export const catOf = (k: string) => CATS.find((c) => c.k === k) || CATS[0];

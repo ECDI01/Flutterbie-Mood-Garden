@@ -6,13 +6,14 @@ import { List, ListRow } from '../../components/ListRow';
 import { Screen } from '../../components/Screen';
 import { Sheet } from '../../components/Sheet';
 import { countryOf } from '../../lib/support';
+import { toast } from '../../lib/feedback';
 import { CountryList, ScalePicker } from '../../components/Pickers';
 import { Button, Card, T } from '../../components/ui';
 import { useStore } from '../../lib/store';
 import { C, THEMES } from '../../lib/theme';
 
 export default function Settings() {
-  const { s, pro, accent, update, startFresh } = useStore();
+  const { s, pro, accent, update, startFresh, testQuietDay } = useStore();
   const [sheet, setSheet] = useState<'' | 'country' | 'scale'>('');
   const c = countryOf(s.country);
   return (
@@ -103,6 +104,17 @@ export default function Settings() {
         </T>
       </Card>
 
+      <List>
+        <ListRow
+          title="Tester: a quiet day passes"
+          sub="Flowers shrink a little, as if a day went by with no gratitude. Plant one to see them bounce back."
+          onPress={() => {
+            testQuietDay();
+            toast('A quiet day has passed');
+          }}
+          last
+        />
+      </List>
       <List>
         <ListRow title="Restart onboarding" onPress={() => router.push('/welcome')} last />
       </List>

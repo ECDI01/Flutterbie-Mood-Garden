@@ -1,5 +1,6 @@
 // Everything is kept on this phone only (no accounts, no servers).
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { AppState as RNAppState } from 'react-native';
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import { THEMES, ThemeKey } from './theme';
 
@@ -22,6 +23,7 @@ export type CheckIn = {
 };
 export type JournalEntry = { id: string; date: string; at: string; when: When; mood: number | null; title: string; text: string };
 export type Tag = { k: string; n: string };
+export type Flower = { id: string; cat: string; text: string; date: string; s: number; p: number }; // s = size now, p = peak size
 
 export type AppState = {
   version: 1;
@@ -36,6 +38,9 @@ export type AppState = {
   checkIns: CheckIn[];
   journal: JournalEntry[];
   customTags: Tag[]; // Pro
+  flowers: Flower[];
+  lastGrat: string; // date of the last gratitude (or first open)
+  lastTick: string; // last day the garden's quiet-day rules were applied
   rain: number; // rain bank, 0–5: low days fill the watering can
   lowRun: number; // low check-ins in a row
   firstOpened: string;
@@ -50,6 +55,29 @@ export const slotNow = (): When => {
   return h < 12 ? 'morning' : h < 17 ? 'afternoon' : 'evening';
 };
 
+export const daysBetween = (a: string, b: string) => {
+  const [y1, m1, d1] = a.split('-').map(Number);
+  const [y2, m2, d2] = b.split('-').map(Number);
+  return Math.round((Date.UTC(y2, m2 - 1, d2) - Date.UTC(y1, m1 - 1, d1)) / 864e5);
+};
+
+// Days that passed without a gratitude gently shrink flowers, but never below 55% of their best.
+// Flowers never die.
+function applyQuietDays(st: AppState): AppState {
+  const t = today();
+  const gap = daysBetween(st.lastTick, t);
+  if (gap <= 0) return st;
+  const planted = new Set(st.flowers.map((f) => f.date));
+  let flowers = st.flowers;
+  for (let i = 0; i < gap; i++) {
+    const d = new Date(st.lastTick + 'T12:00:00');
+    d.setDate(d.getDate() + i);
+    if (planted.has(dayKey(d))) continue;
+    flowers = flowers.map((f) => ({ ...f, s: Math.max(f.p * 0.55, f.s - 0.06) }));
+  }
+  return { ...st, flowers, lastTick: t };
+}
+
 const fresh = (): AppState => ({
   version: 1,
   onboarded: false,
@@ -62,6 +90,9 @@ const fresh = (): AppState => ({
   checkIns: [],
   journal: [],
   customTags: [],
+  flowers: [],
+  lastGrat: today(),
+  lastTick: today(),
   rain: 0,
   lowRun: 0,
   firstOpened: today(),
@@ -76,6 +107,8 @@ type Ctx = {
   saveCheckIn: (c: Omit<CheckIn, 'id' | 'at' | 'date'>) => { low: boolean; showSupport: boolean };
   saveJournal: (j: Omit<JournalEntry, 'id' | 'at' | 'date'>) => void;
   deleteJournal: (id: string) => void;
+  plantGratitude: (cat: string, text: string) => number;
+  testQuietDay: () => void; // tester tool: a day passes with no gratitude
   deleteCheckIn: (id: string) => void;
   pendingSheet: '' | 'low';
   setPendingSheet: (v: '' | 'low') => void;
@@ -91,10 +124,18 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     AsyncStorage.getItem(KEY)
       .then((raw) => {
-        if (raw) setS({ ...fresh(), ...JSON.parse(raw) });
+        if (raw) setS(applyQuietDays({ ...fresh(), ...JSON.parse(raw) }));
       })
       .catch(() => {})
       .finally(() => setReady(true));
+  }, []);
+
+  // When the app comes back after midnight, catch the garden up.
+  useEffect(() => {
+    const sub = RNAppState.addEventListener('change', (st) => {
+      if (st === 'active') setS((prev) => applyQuietDays(prev));
+    });
+    return () => sub.remove();
   }, []);
 
   useEffect(() => {
@@ -127,6 +168,34 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   const saveJournal = useCallback((j: Omit<JournalEntry, 'id' | 'at' | 'date'>) => {
     setS((prev) => ({ ...prev, journal: [...prev.journal, { ...j, id: newId(), at: new Date().toISOString(), date: today() }] }));
   }, []);
+  // Each gratitude plants a flower and helps every flower grow. Shrunken flowers bounce back
+  // quickly, and the rain bank (from low days) gives a bigger growth spurt.
+  const plantGratitude = useCallback(
+    (cat: string, text: string) => {
+      const used = s.rain;
+      const bonus = used * 0.07;
+      const date = today();
+      setS((prev) => ({
+        ...prev,
+        flowers: [
+          ...prev.flowers.map((f) => {
+            const back = f.s < f.p ? (f.p - f.s) * 0.65 : 0;
+            const ns = Math.min(1.7, f.s + 0.07 + back + bonus);
+            return { ...f, s: ns, p: Math.max(f.p, ns) };
+          }),
+          { id: newId(), cat, text, date, s: 0.35, p: 0.35 },
+        ],
+        rain: 0,
+        lastGrat: date,
+      }));
+      return used;
+    },
+    [s.rain],
+  );
+  const testQuietDay = useCallback(
+    () => setS((prev) => ({ ...prev, flowers: prev.flowers.map((f) => ({ ...f, s: Math.max(f.p * 0.55, f.s - 0.06) })) })),
+    [],
+  );
   const deleteJournal = useCallback((id: string) => setS((prev) => ({ ...prev, journal: prev.journal.filter((x) => x.id !== id) })), []);
   const deleteCheckIn = useCallback((id: string) => setS((prev) => ({ ...prev, checkIns: prev.checkIns.map((x) => (x.id === id ? { ...x, note: '' } : x)) })), []);
 
@@ -142,8 +211,8 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   }, [s.theme, pro]);
 
   const value = useMemo(
-    () => ({ ready, s, pro, accent, update, saveCheckIn, saveJournal, deleteJournal, deleteCheckIn, pendingSheet, setPendingSheet, startFresh }),
-    [ready, s, pro, accent, update, saveCheckIn, saveJournal, deleteJournal, deleteCheckIn, pendingSheet, startFresh],
+    () => ({ ready, s, pro, accent, update, saveCheckIn, saveJournal, deleteJournal, deleteCheckIn, plantGratitude, testQuietDay, pendingSheet, setPendingSheet, startFresh }),
+    [ready, s, pro, accent, update, saveCheckIn, saveJournal, deleteJournal, deleteCheckIn, plantGratitude, testQuietDay, pendingSheet, startFresh],
   );
   return <StoreContext.Provider value={value}>{children}</StoreContext.Provider>;
 }
