@@ -8,7 +8,9 @@ export function MoodIcon({ level, size = 50, scale }: { level: number; size?: nu
   if (scale === 'emoji')
     return (
       <View style={{ width: size, height: size, alignItems: 'center', justifyContent: 'center' }}>
-        <Text style={{ fontSize: size * 0.72 }}>{MOODS[level].e}</Text>
+        <Text allowFontScaling={false} style={{ fontSize: size * 0.7, lineHeight: size, textAlign: 'center', includeFontPadding: false }}>
+          {MOODS[level].e}
+        </Text>
       </View>
     );
   if (scale === 'colours') return <View style={{ width: size, height: size, borderRadius: size / 2, backgroundColor: MOODS[level].c }} />;

@@ -1,6 +1,7 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { Pressable, ScrollView, Switch, View } from 'react-native';
+import { Pressable, Switch, View } from 'react-native';
+import { FitScreen } from '../components/FitScreen';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { CountryList, ScalePicker } from '../components/Pickers';
 import { Sheet } from '../components/Sheet';
@@ -30,28 +31,30 @@ export default function Onboarding() {
   };
 
   let body: React.ReactNode;
+  // Start page: everything 25% smaller than the other pages, with extra breathing room.
+  const k = 0.75;
   if (step === 0)
     body = (
-      <View style={{ alignItems: 'center', paddingTop: 30, gap: 14 }}>
-        <Bob size={200}>
-          <Art xml={caterpillarSvg()} width={200} height={133} />
+      <View style={{ alignItems: 'center', gap: 14 * k, paddingHorizontal: 12 }}>
+        <Bob size={200 * k}>
+          <Art xml={caterpillarSvg()} width={200 * k} height={133 * k} />
         </Bob>
-        <T weight="heavy" style={{ fontSize: 32, textAlign: 'center', lineHeight: 38 }}>
+        <T weight="heavy" style={{ fontSize: 32 * k, textAlign: 'center', lineHeight: 38 * k }}>
           Welcome to your{'\n'}Mood Garden
         </T>
-        <T style={{ fontSize: 17, textAlign: 'center', color: C.soft, lineHeight: 24 }}>
+        <T style={{ fontSize: 17 * k, textAlign: 'center', color: C.soft, lineHeight: 24 * k }}>
           I'm Flutterbie. Every time you notice something good, we'll plant a flower together. Little by little, a garden grows. So might I.
         </T>
-        <View style={{ alignSelf: 'stretch', gap: 8 }}>
+        <View style={{ alignSelf: 'stretch', gap: 8 * k }}>
           {dots}
-          <Button label="Let's begin" onPress={next} />
-          <Button kind="soft" label="Moving from another phone?" onPress={() => setMoving(true)} />
+          <Button size={k} label="Let's begin" onPress={next} />
+          <Button size={k} kind="soft" label="Moving from another phone?" onPress={() => setMoving(true)} />
         </View>
       </View>
     );
   else if (step === 1)
     body = (
-      <View style={{ gap: 12, paddingTop: 20 }}>
+      <View style={{ gap: 12 }}>
         <View style={{ alignItems: 'center' }}>
           <Art xml={miniFlowerSvg('daisy')} width={110} height={110} />
         </View>
@@ -74,7 +77,7 @@ export default function Onboarding() {
     );
   else if (step === 2)
     body = (
-      <View style={{ gap: 12, paddingTop: 20 }}>
+      <View style={{ gap: 12 }}>
         <T weight="heavy" style={{ fontSize: 28 }}>
           Where do you live?
         </T>
@@ -88,7 +91,7 @@ export default function Onboarding() {
     );
   else
     body = (
-      <View style={{ gap: 12, paddingTop: 20 }}>
+      <View style={{ gap: 12 }}>
         <T weight="heavy" style={{ fontSize: 28 }}>
           How should moods look?
         </T>
@@ -108,16 +111,18 @@ export default function Onboarding() {
 
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: C.bg }}>
-      <ScrollView contentContainerStyle={{ padding: 24, paddingBottom: 40 }}>
+      <View style={{ height: 40, paddingHorizontal: 28, justifyContent: 'center' }}>
         {step > 0 && (
-          <Pressable onPress={() => setStep((x) => x - 1)} accessibilityRole="button" style={{ alignSelf: 'flex-start', paddingVertical: 6 }}>
+          <Pressable onPress={() => setStep((x) => x - 1)} accessibilityRole="button" hitSlop={10} style={{ alignSelf: 'flex-start' }}>
             <T weight="semibold" style={{ color: C.soft }}>
               ‹ Back
             </T>
           </Pressable>
         )}
-        {body}
-      </ScrollView>
+      </View>
+      <View style={{ flex: 1, paddingHorizontal: 28, paddingBottom: 20 }}>
+        <FitScreen key={step}>{body}</FitScreen>
+      </View>
       <Sheet open={moving} onClose={() => setMoving(false)} title="Welcome back">
         <T style={{ color: C.soft, lineHeight: 22 }}>
           Restoring your Pro and your garden from a backup will arrive in a later tester version. For now, tap "Let's begin" to start a fresh garden.

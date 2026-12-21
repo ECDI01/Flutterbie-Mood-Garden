@@ -12,7 +12,7 @@ export function Card({ style, ...p }: ViewProps) {
   return <View {...p} style={[styles.card, style]} />;
 }
 
-export function Button({ label, onPress, kind = 'main' }: { label: string; onPress: () => void; kind?: 'main' | 'soft' }) {
+export function Button({ label, onPress, kind = 'main', size = 1 }: { label: string; onPress: () => void; kind?: 'main' | 'soft'; size?: number }) {
   const { accent } = useStore();
   const main = kind === 'main';
   return (
@@ -21,9 +21,10 @@ export function Button({ label, onPress, kind = 'main' }: { label: string; onPre
       onPress={onPress}
       style={({ pressed }) => [
         styles.btn,
+        { paddingVertical: 15 * size, paddingHorizontal: 22 * size },
         { backgroundColor: main ? accent.acc : accent.accs, transform: [{ scale: pressed ? 0.97 : 1 }] },
       ]}>
-      <T weight="bold" style={{ color: main ? '#fff' : accent.acc2, fontSize: 17 }}>
+      <T weight="bold" style={{ color: main ? '#fff' : accent.acc2, fontSize: 17 * size, textAlign: 'center' }}>
         {label}
       </T>
     </Pressable>
