@@ -5,7 +5,7 @@ const $ = (id) => document.getElementById(id);
 const S = {
   padTop: 0, full: 0, land: 0, plan: 'free', country: 'AU', screen: 'garden', day: 0, daysUsed: 0, rain: 0, lastGrat: 0,
   weather: 'auto', time: 'now', season: 'auto', stage: 'auto', theme: 'light',
-  fam: [{ name: 'Flutterbie', born: 0, g: 0, wing: 0 }], flowers: [], today: { mood: null, tags: [], grat: 0 },
+  fam: [{ name: 'Flutterbie', born: 0, g: 0, wing: 0 }], flowers: [], friends: [], acts: [], today: { mood: null, tags: [], grat: 0 },
 };
 const post = (m) => window.ReactNativeWebView && window.ReactNativeWebView.postMessage(JSON.stringify(m));
 
@@ -26,7 +26,7 @@ function render() {
     : w === 'storm' ? `A stormy day. ${nameOf(focus())} is tucked up safe under ${her()} leaf. Storms pass, and the rain helps your garden grow.`
     : w === 'rain' ? `Soft rain today. ${nameOf(focus())} is sipping a raindrop under ${her()} leaf.`
     : `A cosy, cloudy day. ${nameOf(focus())} is sheltering under ${her()} leaf.`;
-  const gbox = `<div class="garden" id="garden" style="aspect-ratio:${gw()}/420">${gardenSVG()}${free}${fly}${can}${S.full ? '' : '<button class="gbtn" data-gfull aria-label="Full screen garden"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>'}</div>`;
+  const gbox = `<div class="garden" id="garden" style="aspect-ratio:${gw()}/420">${gardenSVG()}${free}${ladiesHTML()}${beesHTML()}${fly}${can}${S.full ? '' : '<button class="gbtn" data-gfull aria-label="Full screen garden"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>'}</div>`;
   if (S.full) {
     const sc = skyCol(), dk = night() || weatherNow() === 'storm';
     $('root').innerHTML = `<div class="gfull" style="background:${sc}">${S.land ? '' : `<div class="gsky">${gardenSVG({ sky: 1, h: 380 })}${orbHTML()}</div>`}<div class="gtop" style="top:${(S.padTop || 0) + 12}px${S.land ? ';left:150px;right:20px' : ''}"><div class="gmsg" style="color:${dk ? '#eef2ff' : '#2a3a31'}">${msg}</div><button class="gbtn" data-gland aria-label="Rotate" style="margin-right:8px"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="3" width="10" height="18" rx="2" transform="rotate(${S.land ? 0 : 90} 12 12)"/><path d="M3 8a9 9 0 0 1 5-5M21 16a9 9 0 0 1-5 5"/></svg></button><button class="gbtn" data-gexit aria-label="Close full screen"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>${gbox}</div>`;
@@ -39,6 +39,12 @@ window.flutterbieSet = (state) => { Object.assign(S, state); render(); };
 document.addEventListener('click', (e) => {
   const btn = e.target.closest && e.target.closest('[data-gfull],[data-gland],[data-gexit]');
   if (btn) return post({ type: btn.hasAttribute('data-gfull') ? 'full' : btn.hasAttribute('data-gland') ? 'land' : 'exit' });
+  const bee = e.target.closest && e.target.closest('[data-bee],[data-lady]');
+  if (bee) {
+    // First tap shows the name; a second tap opens the details (as in the preview).
+    if (!bee.classList.contains('named')) { document.querySelectorAll('.named').forEach((x) => x.classList.remove('named')); bee.classList.add('named'); return; }
+    return post(bee.hasAttribute('data-bee') ? { type: 'bee', id: bee.getAttribute('data-bee') } : { type: 'lady', id: bee.getAttribute('data-lady') });
+  }
   const b = e.target.closest && e.target.closest('[data-bfly]');
   if (b) return post({ type: 'bfly', i: Number(b.getAttribute('data-bfly')) });
   const f = e.target.closest && e.target.closest('.flw');

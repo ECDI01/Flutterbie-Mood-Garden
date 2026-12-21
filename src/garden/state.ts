@@ -18,7 +18,9 @@ export function gardenState(s: AppState, pro: boolean, days: number) {
     },
     flowers: s.flowers.map((f) => ({ id: f.id, cat: f.cat, t: f.text, d: daysBetween(t, f.date), s: f.s, p: f.p })),
     fam: s.fam,
+    friends: pro ? s.friends.map((f, k) => ({ id: f.id, name: f.name, log: f.log.map((d) => daysBetween(t, d)), a: daysBetween(t, f.added), k })) : [],
+    acts: pro ? s.acts.map((f) => ({ id: f.id, name: f.name, log: f.log.map((d) => daysBetween(t, d)), a: daysBetween(t, f.added) })) : [],
   };
 }
 
-export type GardenMsg = { type: 'ready' } | { type: 'full' } | { type: 'land' } | { type: 'exit' } | { type: 'flower'; id: string } | { type: 'bfly'; i: number } | { type: 'status'; msg: string; night: boolean; season: string };
+export type GardenMsg = { type: 'ready' } | { type: 'full' } | { type: 'land' } | { type: 'exit' } | { type: 'flower'; id: string } | { type: 'bfly'; i: number } | { type: 'bee'; id: string } | { type: 'lady'; id: string } | { type: 'status'; msg: string; night: boolean; season: string };

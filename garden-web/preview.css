@@ -73,6 +73,13 @@ textarea.tx{min-height:90px;resize:none}
 .mood .dot{border-radius:50%}
 .mood.on{transform:scale(1.12);color:var(--ink)}
 .mood:active{transform:scale(.92)}
+.scr.onb .view{overflow:hidden;padding:4px 26px 20px}
+.onbfit{height:100%;display:flex;align-items:center;justify-content:center}
+.onbin{width:100%;transform-origin:center center}
+.onb0 .cat0{width:150px;height:112px;margin:0 auto}
+.onb0 h1.sc{font-size:24px}
+.onb0 p{font-size:12.75px;line-height:1.45}
+.onb0 .btn{min-height:39px;font-size:12.75px;border-radius:10px}
 .scr.onb .chip.on{background:var(--accs);border-color:var(--acc);color:var(--acc2)}
 .scr.onb .tick{color:var(--acc)}.scr.onb.dark .tick{color:var(--accl)}
 .free{position:absolute;left:0;top:0;width:46px;height:46px;margin:-23px 0 0 -23px;animation:wander 18s ease-in-out infinite;pointer-events:none;z-index:2}

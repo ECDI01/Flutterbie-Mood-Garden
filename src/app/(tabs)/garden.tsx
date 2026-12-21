@@ -7,6 +7,10 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { ScrollView } from 'react-native';
 import { Chip } from '../../components/Chip';
 import { ButterflySheet } from '../../components/ButterflySheet';
+import { CritterIcon, PalDetail, PalManager } from '../../components/PalSheets';
+import { List } from '../../components/ListRow';
+import { BEE_T, beeLevel, byCount, LADY_T, ladyLevel } from '../../lib/critters';
+import { daysBetween } from '../../lib/store';
 import { MoodIcon } from '../../components/MoodIcon';
 import { Sheet } from '../../components/Sheet';
 import { Art, Button, Card, T } from '../../components/ui';
@@ -23,6 +27,8 @@ const fmtDate = (d: Date, o: Intl.DateTimeFormatOptions = { weekday: 'long', day
 export default function Garden() {
   const { s, pro, days, accent, saveCheckIn } = useStore();
   const [bfly, setBfly] = useState<number | null>(null);
+  const [manage, setManage] = useState<'' | 'friends' | 'acts'>('');
+  const [detail, setDetail] = useState<{ kind: 'friends' | 'acts'; id: string } | null>(null);
   const [msg, setMsg] = useState('');
   const [night, setNight] = useState(false);
   const [flowerId, setFlowerId] = useState<string | null>(null);
@@ -48,6 +54,8 @@ export default function Garden() {
       setNight(m.night);
     } else if (m.type === 'flower') setFlowerId(m.id);
     else if (m.type === 'bfly') setBfly(m.i);
+    else if (m.type === 'bee') setDetail({ kind: 'friends', id: m.id });
+    else if (m.type === 'lady') setDetail({ kind: 'acts', id: m.id });
     else if (m.type === 'full') setFull(true);
     else if (m.type === 'exit') exitFull();
     else if (m.type === 'land')
@@ -64,6 +72,9 @@ export default function Garden() {
   };
 
   const flower = s.flowers.find((f) => f.id === flowerId);
+  const isMemory = (date: string) => pro && daysBetween(date, t) >= 365;
+  const memory = pro ? s.flowers.find((f) => isMemory(f.date)) : undefined;
+  const gold = !!flower && isMemory(flower.date);
   const counts: Record<string, number> = {};
   s.flowers.slice(-10).forEach((f) => (counts[f.cat] = (counts[f.cat] || 0) + 1));
   const top = Object.entries(counts).sort((a, b) => b[1] - a[1])[0];
@@ -110,6 +121,56 @@ export default function Garden() {
 
         <Button label="Plant a gratitude" onPress={() => router.push('/gratitude')} />
 
+        {memory && (
+          <Pressable onPress={() => setFlowerId(memory.id)} accessibilityRole="button">
+            <Card style={{ backgroundColor: '#fff8d6', borderColor: '#f3e3a0', flexDirection: 'row', gap: 12, alignItems: 'center' }}>
+              <Art xml={miniFlowerSvg(catOf(memory.cat).f as FlowerKind, true)} width={54} height={54} />
+              <View style={{ flex: 1 }}>
+                <T weight="bold">A memory bloom!</T>
+                <T style={{ color: C.soft, fontSize: 14 }}>A flower from a year ago has turned gold. Tap to see it.</T>
+              </View>
+            </Card>
+          </Pressable>
+        )}
+
+        {(['friends', 'acts'] as const).map((kind) => (
+          <View key={kind} style={{ gap: 8 }}>
+            <T weight="heavy" style={{ fontSize: 20, marginTop: 4 }}>
+              {kind === 'friends' ? "Friends' bees" : 'Exercise ladybirds'}
+              {pro ? '' : '  🔒 Pro'}
+            </T>
+            {pro ? (
+              <List>
+                {byCount(s[kind]).map((f) => (
+                  <Pressable key={f.id} onPress={() => setDetail({ kind, id: f.id })} accessibilityRole="button" style={{ flexDirection: 'row', alignItems: 'center', gap: 10, padding: 12, borderBottomWidth: 1, borderBottomColor: C.border }}>
+                    <CritterIcon kind={kind} f={f} night={night} size={34} />
+                    <View style={{ flex: 1 }}>
+                      <T weight="semibold">{f.name}</T>
+                      <T style={{ color: C.soft, fontSize: 13 }}>
+                        {kind === 'friends' ? BEE_T[beeLevel(f, night)] : LADY_T[ladyLevel(f, night)]} · {f.log.length}{' '}
+                        {kind === 'friends' ? (f.log.length === 1 ? 'catch-up' : 'catch-ups') : f.log.length === 1 ? 'time' : 'times'}
+                      </T>
+                    </View>
+                    <T style={{ color: C.soft, fontSize: 22 }}>›</T>
+                  </Pressable>
+                ))}
+                <Pressable onPress={() => setManage(kind)} accessibilityRole="button" style={{ padding: 14 }}>
+                  <T weight="semibold" style={{ color: accent.acc2 }}>
+                    {kind === 'friends' ? '+ Add or edit friends' : '+ Add or edit activities'}
+                  </T>
+                </Pressable>
+              </List>
+            ) : (
+              <Card style={{ gap: 4 }}>
+                <T weight="bold">{kind === 'friends' ? 'A bee for every friend' : 'A ladybird for every kind of exercise'}</T>
+                <T style={{ color: C.soft, fontSize: 14 }}>
+                  {kind === 'friends' ? 'Bees buzz busier the more time you spend together.' : 'The more you do it, the busier it flies.'}
+                </T>
+              </Card>
+            )}
+          </View>
+        ))}
+
         <T weight="heavy" style={{ fontSize: 20, marginTop: 4 }}>
           Garden notes
         </T>
@@ -132,10 +193,22 @@ export default function Garden() {
         <GardenView fill state={fullState} onMessage={onMessage} />
       </Modal>
 
+      <PalManager kind={manage || 'friends'} open={!!manage} onClose={() => setManage('')} night={night} />
+      <PalDetail kind={detail?.kind || 'friends'} id={detail?.id || null} onClose={() => setDetail(null)} night={night} />
       <ButterflySheet i={bfly} onClose={() => setBfly(null)} />
 
       <Sheet open={!!flower} onClose={() => setFlowerId(null)} title="">
         {flower && (
+          gold ? (
+          <View style={{ alignItems: 'center', gap: 6 }}>
+            <Art xml={miniFlowerSvg(catOf(flower.cat).f as FlowerKind, true)} width={130} height={130} />
+            <T weight="bold" style={{ color: '#c9962a' }}>A memory bloom</T>
+            <T weight="heavy" style={{ fontSize: 20, textAlign: 'center' }}>A year ago, you were grateful for…</T>
+            <T weight="bold" style={{ fontSize: 19, textAlign: 'center' }}>"{flower.text}"</T>
+            <T style={{ color: C.soft, fontSize: 14 }}>{fmtDate(new Date(flower.date + 'T12:00:00'), { day: 'numeric', month: 'long', year: 'numeric' })}</T>
+            <View style={{ alignSelf: 'stretch', marginTop: 8 }}><Button label="Keep it golden" onPress={() => setFlowerId(null)} /></View>
+          </View>
+          ) : (
           <View style={{ alignItems: 'center', gap: 6 }}>
             <Art xml={miniFlowerSvg(catOf(flower.cat).f as FlowerKind)} width={110} height={110} />
             <T weight="heavy" style={{ color: C.soft, fontSize: 14 }}>
@@ -146,6 +219,7 @@ export default function Garden() {
             </T>
             <T style={{ color: C.soft, fontSize: 14 }}>Planted {fmtDate(new Date(flower.date + 'T12:00:00'))}</T>
           </View>
+          )
         )}
       </Sheet>
     </SafeAreaView>

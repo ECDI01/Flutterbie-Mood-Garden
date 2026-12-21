@@ -7,6 +7,8 @@ import { Chip } from '../components/Chip';
 import { EmotionWheel } from '../components/EmotionWheel';
 import { MoodIcon } from '../components/MoodIcon';
 import { Sheet } from '../components/Sheet';
+import { PalManager } from '../components/PalSheets';
+import { byCount } from '../lib/critters';
 import { Button, Card, T } from '../components/ui';
 import { MOODS, PROMPTS, TAGS, WHEEL } from '../lib/data';
 import { success, tap, toast } from '../lib/feedback';
@@ -26,6 +28,9 @@ export default function CheckIn() {
   const [pi, setPi] = useState(() => Math.floor(Math.random() * PROMPTS.length));
   const [tagSheet, setTagSheet] = useState(false);
   const [newTag, setNewTag] = useState('');
+  const [pals, setPals] = useState<string[]>([]);
+  const [acts, setActs] = useState<string[]>([]);
+  const [manage, setManage] = useState<'' | 'friends' | 'acts'>('');
 
   const toggle = (list: string[], set: (v: string[]) => void, k: string) => {
     tap();
@@ -47,7 +52,7 @@ export default function CheckIn() {
       toast('Tap a mood first');
       return;
     }
-    const { low, showSupport } = saveCheckIn({ when, mood, core, subs, tags, note: note.trim(), photo });
+    const { low, showSupport } = saveCheckIn({ when, mood, core, subs, tags, note: note.trim(), photo, friends: pro ? pals : [], acts: pro && tags.includes('exercise') ? acts : [] });
     success();
     if (!showSupport) toast(low ? 'Saved. A little rain for the garden 💧' : 'Saved. Flutterbie is so glad you checked in');
     router.back();
@@ -135,6 +140,26 @@ export default function CheckIn() {
           <Chip label="+ Custom tag" lock={!pro} onPress={() => (pro ? setTagSheet(true) : toast('Custom tags come with Pro'))} />
         </View>
 
+        {tags.includes('exercise') && (
+          <>
+            <H2 lock={!pro}>What did you do?</H2>
+            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+              {byCount(s.acts).map((f) => (
+                <Chip key={f.id} label={f.name} on={acts.includes(f.id)} onPress={() => (pro ? toggle(acts, setActs, f.id) : toast('Exercise ladybirds come with Pro'))} />
+              ))}
+              <Chip label="+ Add activity" onPress={() => (pro ? setManage('acts') : toast('Exercise ladybirds come with Pro'))} />
+            </View>
+          </>
+        )}
+
+        <H2 lock={!pro}>Who were you with?</H2>
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+          {byCount(s.friends).map((f) => (
+            <Chip key={f.id} label={f.name} on={pals.includes(f.id)} onPress={() => (pro ? toggle(pals, setPals, f.id) : toast("Friends' bees come with Pro"))} />
+          ))}
+          <Chip label="+ Add friend" onPress={() => (pro ? setManage('friends') : toast("Friends' bees come with Pro"))} />
+        </View>
+
         <H2 optional>A few words</H2>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
           <T style={{ color: C.soft, fontSize: 14, flexShrink: 1 }}>{PROMPTS[pi % PROMPTS.length]}</T>
@@ -176,6 +201,7 @@ export default function CheckIn() {
         </View>
       </ScrollView>
 
+      <PalManager kind={manage || 'friends'} open={!!manage} onClose={() => setManage('')} night={false} />
       <Sheet open={tagSheet} onClose={() => setTagSheet(false)} title="Add your own tag">
         <TextInput
           value={newTag}
@@ -202,13 +228,18 @@ export default function CheckIn() {
   );
 }
 
-function H2({ children, optional }: { children: React.ReactNode; optional?: boolean }) {
+function H2({ children, optional, lock }: { children: React.ReactNode; optional?: boolean; lock?: boolean }) {
   return (
     <T weight="heavy" style={{ fontSize: 20, marginTop: 6 }}>
       {children}
       {optional ? (
         <T weight="bold" style={{ fontSize: 14, color: C.soft }}>
           {'  '}optional
+        </T>
+      ) : null}
+      {lock ? (
+        <T weight="bold" style={{ fontSize: 14, color: C.soft }}>
+          {'  '}🔒 Pro
         </T>
       ) : null}
     </T>

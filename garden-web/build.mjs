@@ -5,6 +5,7 @@ const css = fs.readFileSync(here('preview.css'), 'utf8').split('\n').slice(77, 1
 const html = `<!DOCTYPE html><html><head><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <style>
 html,body,#root{height:100%}
+button{background:none;border:0;font:inherit;color:inherit;padding:0;-webkit-appearance:none}
 html,body{margin:0;padding:0;background:transparent;overflow:hidden;-webkit-tap-highlight-color:transparent;font-family:sans-serif}
 ${css}
 .garden{width:100%;margin:0;border-radius:0}

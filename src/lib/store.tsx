@@ -5,6 +5,7 @@ import React, { createContext, useCallback, useContext, useEffect, useMemo, useS
 import { THEMES, ThemeKey } from './theme';
 import { FIRST, focus, grow, Member, stageOf } from './lifecycle';
 import { Stage } from './data';
+import type { Pal } from './critters';
 
 const KEY = 'flutterbie.state.v1';
 
@@ -22,6 +23,8 @@ export type CheckIn = {
   tags: string[];
   note: string;
   photo: string | null; // file on this phone
+  friends?: string[]; // Pro: who you were with
+  acts?: string[]; // Pro: exercise done
 };
 export type JournalEntry = { id: string; date: string; at: string; when: When; mood: number | null; title: string; text: string };
 export type Tag = { k: string; n: string };
@@ -40,6 +43,8 @@ export type AppState = {
   reminder: boolean;
   checkInDays: string[]; // dates (YYYY-MM-DD) with at least one check-in
   fam: Member[]; // every butterfly; the last one is the current focus
+  friends: Pal[]; // Pro: a bee for each friend
+  acts: Pal[]; // Pro: a ladybird for each kind of exercise
   testDays: number; // tester-only extra check-in days
   checkIns: CheckIn[];
   journal: JournalEntry[];
@@ -104,6 +109,8 @@ const fresh = (): AppState => ({
   reminder: true,
   checkInDays: [],
   fam: [FIRST],
+  friends: [],
+  acts: [],
   testDays: 0,
   checkIns: [],
   journal: [],
@@ -191,6 +198,8 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
         checkIns: [...prev.checkIns, ci],
         checkInDays: prev.checkInDays.includes(date) ? prev.checkInDays : [...prev.checkInDays, date],
         fam: next ? next.fam : prev.fam,
+        friends: prev.friends.map((f) => (c.friends?.includes(f.id) && !f.log.includes(date) ? { ...f, log: [...f.log, date] } : f)),
+        acts: prev.acts.map((f) => (c.acts?.includes(f.id) && !f.log.includes(date) ? { ...f, log: [...f.log, date] } : f)),
         rain: low ? Math.min(5, prev.rain + 1) : prev.rain,
         lowRun,
       }));

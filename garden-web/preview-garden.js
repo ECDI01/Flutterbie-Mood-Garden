@@ -220,3 +220,19 @@ function placeFly(){
  let k=0;const go=()=>{if(!pts.length){set(200,200);return}const p=pts[(k*5+2)%pts.length];k++;set(p[0],p[1]);boost(p[2])};go();flyTimer=setInterval(go,2400)}
 function boost(f){if(!f||S.screen!=='garden')return;setTimeout(()=>{f.s=Math.min(1.7,f.s+.01);f.p=Math.max(f.p,f.s);const g=document.querySelector(`.flw[data-id="${f.id}"] .sway`);if(g){g.classList.remove('pop');void g.getBoundingClientRect();g.classList.add('pop')}},1800)}
 
+const sinceOf=f=>S.day-Math.max(f.a??S.day,...f.log);
+const byCount=()=>[...S.friends].sort((a,b)=>b.log.length-a.log.length);
+function energy(f){const recent=f.log.filter(d=>d>S.day-14&&d<=S.day).length;const since=S.day-Math.max(-999,...f.log);return Math.min(1,recent/5)*.7+(since<=2?.3:since<=6?.15:0)}
+function beeLevel(f){const sn=sinceOf(f);if(sn>180)return 'away';if(sn>90)return 'grey';if(night())return 'doze';const e=energy(f);return e>=.6?'busy':e>=.25?'potter':'doze'}
+function beeSVG(sleep){return `<svg viewBox="0 0 40 40" aria-hidden="true"><ellipse class="bw" cx="14" cy="12" rx="6" ry="8" fill="#fff" opacity=".85" stroke="#cfe6f5"/><ellipse class="bw" cx="26" cy="12" rx="6" ry="8" fill="#fff" opacity=".85" stroke="#cfe6f5"/><ellipse cx="20" cy="25" rx="13" ry="10" fill="#ffcf3f"/><path d="M12 19 Q20 17 28 19 M9 26 Q20 24 31 26 M11 32 Q20 30 29 32" stroke="#5a4630" stroke-width="2.6" fill="none" stroke-linecap="round" opacity=".85"/>${sleep?'<path d="M14 23 q2 2 4 0 M22 23 q2 2 4 0" stroke="#2f2a3a" stroke-width="1.6" fill="none" stroke-linecap="round"/>':'<circle cx="16" cy="23" r="1.8" fill="#2f2a3a"/><circle cx="24" cy="23" r="1.8" fill="#2f2a3a"/>'}<circle cx="12" cy="27" r="1.8" fill="#ff9fb8" opacity=".8"/><circle cx="28" cy="27" r="1.8" fill="#ff9fb8" opacity=".8"/></svg>`}
+const LADY_SVG=`<svg viewBox="0 0 30 30" aria-hidden="true"><ellipse class="lw" cx="10" cy="12" rx="6" ry="8" fill="#fff" opacity=".7"/><ellipse class="lw" cx="20" cy="12" rx="6" ry="8" fill="#fff" opacity=".7"/><circle cx="15" cy="6" r="4.5" fill="#2f2a3a"/><circle cx="15" cy="17" r="10" fill="#e8483f"/><path d="M15 7 V27" stroke="#2f2a3a" stroke-width="1.4"/><circle cx="10" cy="14" r="2" fill="#2f2a3a"/><circle cx="20" cy="14" r="2" fill="#2f2a3a"/><circle cx="11" cy="21" r="1.7" fill="#2f2a3a"/><circle cx="19" cy="21" r="1.7" fill="#2f2a3a"/><circle cx="11" cy="11" r="1.6" fill="#fff" opacity=".5"/></svg>`;
+function ladyLevel(f){const sn=sinceOf(f);if(sn>42)return 'away';if(sn>21)return 'grey';if(night())return 'rest';const e=energy(f);return e>=.6?'busy':e>=.25?'potter':'rest'}
+const actsByCount=()=>[...S.acts].sort((a,b)=>b.log.length-a.log.length);
+function ladiesHTML(){if(!pro())return '';let nb=0;
+ return actsByCount().map((f,k)=>{const lv=ladyLevel(f);if(lv==='away')return '';const W=gw(),x=lv==='busy'?(W>390&&k%2?390:0):40+(k*73)%(W-80),y=lv==='potter'?330+(k*13)%30:352+(k*17)%40;
+  return `<button class="lady ${lv}${lv==='busy'&&(nb++)%2?' b':''}" data-lady="${f.id}" aria-label="${esc(f.name)} ladybird" style="left:${x/W*100}%;top:${lv==='busy'?0:y/420*100}%;animation-delay:-${k*4}s">${LADY_SVG}<b>${esc(f.name)}</b></button>`}).join('')}
+function beesHTML(){if(!pro())return '';const fl=S.flowers.filter(f=>!isMemory(f)).slice(-40);
+ return byCount().map((f,k)=>{const lv=beeLevel(f);if(lv==='away')return '';let x,y;const i=fl.length?(k*3+1)%fl.length:0;const fw=fl[i];
+  if(fw){const p=flowerPos(i);x=p[0];const h=H(fw.s);if(lv==='doze'||lv==='grey'){const fr=Math.min(1,Math.max(0,(sinceOf(f)-3)/90));y=p[1]-h*(1-fr*.85)-8;x+=7}else y=p[1]-h-30}else{x=100+k*80;y=250}
+  if(lv==='busy'){x=120+k*45+(gw()>390&&k%2?390:0);y=160+k*18}else x+=((k%3)-1)*9
+  return `<button class="bee ${lv==="grey"?"doze grey":lv}" data-bee="${f.id}" aria-label="${esc(f.name)}'s bee" style="left:${x/gw()*100}%;top:${y/420*100}%;animation-delay:-${k*2.3}s">${beeSVG(lv==='doze'||lv==='grey')}<b>${esc(f.name)}</b></button>`}).join('')}
