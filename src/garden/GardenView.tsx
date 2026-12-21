@@ -9,7 +9,7 @@ type WVRef = { injectJavaScript: (js: string) => void };
 const WV = WebView as unknown as React.ComponentType<Record<string, unknown> & { ref?: React.Ref<WVRef> }>;
 
 // The living garden, drawn with the approved preview's artwork and animations.
-export function GardenView({ state, onMessage }: { state: object; onMessage: (m: GardenMsg) => void }) {
+export function GardenView({ state, onMessage, fill }: { state: object; onMessage: (m: GardenMsg) => void; fill?: boolean }) {
   const ref = useRef<WVRef>(null);
   const ready = useRef(false);
   const json = JSON.stringify(state);
@@ -18,7 +18,7 @@ export function GardenView({ state, onMessage }: { state: object; onMessage: (m:
     if (ready.current) send();
   }, [json]);
   return (
-    <View style={{ width: '100%', aspectRatio: 390 / 420, borderRadius: 15, overflow: 'hidden', backgroundColor: '#d8e6f2' }}>
+    <View style={fill ? { flex: 1 } : { width: '100%', aspectRatio: 390 / 420, borderRadius: 15, overflow: 'hidden', backgroundColor: '#d8e6f2' }}>
       <WV
         ref={ref}
         source={{ html: GARDEN_HTML }}

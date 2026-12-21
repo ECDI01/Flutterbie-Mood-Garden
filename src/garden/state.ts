@@ -21,4 +21,4 @@ export function gardenState(s: AppState, pro: boolean) {
   };
 }
 
-export type GardenMsg = { type: 'ready' } | { type: 'flower'; id: string } | { type: 'status'; msg: string; night: boolean; season: string };
+export type GardenMsg = { type: 'ready' } | { type: 'full' } | { type: 'land' } | { type: 'exit' } | { type: 'flower'; id: string } | { type: 'status'; msg: string; night: boolean; season: string };

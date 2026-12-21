@@ -4,9 +4,10 @@ const here = (f) => new URL(`./${f}`, import.meta.url);
 const css = fs.readFileSync(here('preview.css'), 'utf8').split('\n').slice(77, 172).join('\n');
 const html = `<!DOCTYPE html><html><head><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <style>
+html,body,#root{height:100%}
 html,body{margin:0;padding:0;background:transparent;overflow:hidden;-webkit-tap-highlight-color:transparent;font-family:sans-serif}
 ${css}
-.garden{width:100%;margin:0;aspect-ratio:390/420;border-radius:0}
+.garden{width:100%;margin:0;border-radius:0}
 .flw{cursor:pointer}
 </style></head><body><div id="root"></div><script>
 ${fs.readFileSync(here('preview-garden.js'), 'utf8')}

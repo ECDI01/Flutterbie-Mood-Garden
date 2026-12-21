@@ -1,6 +1,8 @@
 import { router } from 'expo-router';
 import { useCallback, useMemo, useState } from 'react';
-import { Pressable, View } from 'react-native';
+import { Modal, Pressable, View } from 'react-native';
+import * as ScreenOrientation from 'expo-screen-orientation';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { ScrollView } from 'react-native';
 import { Chip } from '../../components/Chip';
@@ -22,7 +24,16 @@ export default function Garden() {
   const [msg, setMsg] = useState('');
   const [night, setNight] = useState(false);
   const [flowerId, setFlowerId] = useState<string | null>(null);
+  const [full, setFull] = useState(false);
+  const [land, setLand] = useState(false);
+  const insets = useSafeAreaInsets();
   const state = useMemo(() => gardenState(s, pro), [s, pro]);
+  const fullState = useMemo(() => ({ ...state, full: 1, land: land ? 1 : 0, padTop: land ? 4 : insets.top }), [state, land, insets.top]);
+  const exitFull = useCallback(() => {
+    setFull(false);
+    setLand(false);
+    ScreenOrientation.lockAsync(ScreenOrientation.OrientationLock.PORTRAIT_UP).catch(() => {});
+  }, []);
   const t = dayKey();
   const todays = s.checkIns.filter((c) => c.date === t);
   const mood = todays.length ? todays[todays.length - 1].mood : null;
@@ -34,7 +45,14 @@ export default function Garden() {
       setMsg(m.msg);
       setNight(m.night);
     } else if (m.type === 'flower') setFlowerId(m.id);
-  }, []);
+    else if (m.type === 'full') setFull(true);
+    else if (m.type === 'exit') exitFull();
+    else if (m.type === 'land')
+      setLand((l) => {
+        ScreenOrientation.lockAsync(l ? ScreenOrientation.OrientationLock.PORTRAIT_UP : ScreenOrientation.OrientationLock.LANDSCAPE).catch(() => {});
+        return !l;
+      });
+  }, [exitFull]);
 
   const quick = (level: number) => {
     const { low, showSupport } = saveCheckIn({ when: slot, mood: level, core: null, subs: [], tags: [], note: '', photo: null });
@@ -106,6 +124,10 @@ export default function Garden() {
           </T>
         </Card>
       </ScrollView>
+
+      <Modal visible={full} animationType="fade" statusBarTranslucent navigationBarTranslucent supportedOrientations={['portrait', 'landscape']} onRequestClose={exitFull}>
+        <GardenView fill state={fullState} onMessage={onMessage} />
+      </Modal>
 
       <Sheet open={!!flower} onClose={() => setFlowerId(null)} title="">
         {flower && (

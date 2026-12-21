@@ -7,7 +7,7 @@ import { GardenMsg } from './state';
 const BRIDGE = `<script>window.ReactNativeWebView={postMessage:function(d){parent.postMessage({fb:d},'*')}};window.addEventListener('message',function(e){if(e.data&&e.data.fbSet)window.flutterbieSet(e.data.fbSet)});</script>`;
 const HTML = GARDEN_HTML.replace('<head>', '<head>' + BRIDGE);
 
-export function GardenView({ state, onMessage }: { state: object; onMessage: (m: GardenMsg) => void }) {
+export function GardenView({ state, onMessage, fill }: { state: object; onMessage: (m: GardenMsg) => void; fill?: boolean }) {
   const ref = useRef<HTMLIFrameElement | null>(null);
   const json = JSON.stringify(state);
   useEffect(() => {
@@ -24,7 +24,7 @@ export function GardenView({ state, onMessage }: { state: object; onMessage: (m:
     ref.current?.contentWindow?.postMessage({ fbSet: JSON.parse(json) }, '*');
   }, [json]);
   return (
-    <View style={{ width: '100%', aspectRatio: 390 / 420, borderRadius: 15, overflow: 'hidden' }}>
+    <View style={fill ? { flex: 1 } : { width: '100%', aspectRatio: 390 / 420, borderRadius: 15, overflow: 'hidden' }}>
       {/* @ts-ignore web only */}
       <iframe ref={ref} srcDoc={HTML} style={{ border: 0, width: '100%', height: '100%' }} />
     </View>
