@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react';
-import { View } from 'react-native';
+import { useWindowDimensions, View } from 'react-native';
 import { GARDEN_HTML } from './gardenHtml';
 import { GardenMsg } from './state';
 
@@ -7,7 +7,9 @@ import { GardenMsg } from './state';
 const BRIDGE = `<script>window.ReactNativeWebView={postMessage:function(d){parent.postMessage({fb:d},'*')}};window.addEventListener('message',function(e){if(e.data&&e.data.fbSet)window.flutterbieSet(e.data.fbSet)});</script>`;
 const HTML = GARDEN_HTML.replace('<head>', '<head>' + BRIDGE);
 
-export function GardenView({ state, onMessage, fill }: { state: object; onMessage: (m: GardenMsg) => void; fill?: boolean }) {
+// hero: full width with no rounded corners, and extraTop px of sky above the drawing (for the page header).
+export function GardenView({ state, onMessage, fill, hero, extraTop = 0 }: { state: object; onMessage: (m: GardenMsg) => void; fill?: boolean; hero?: boolean; extraTop?: number }) {
+  const { width } = useWindowDimensions();
   const ref = useRef<HTMLIFrameElement | null>(null);
   const json = JSON.stringify(state);
   useEffect(() => {
@@ -24,7 +26,7 @@ export function GardenView({ state, onMessage, fill }: { state: object; onMessag
     ref.current?.contentWindow?.postMessage({ fbSet: JSON.parse(json) }, '*');
   }, [json]);
   return (
-    <View style={fill ? { flex: 1 } : { width: '100%', aspectRatio: 390 / 420, borderRadius: 15, overflow: 'hidden' }}>
+    <View style={fill ? { flex: 1 } : hero ? { width, height: (width * 420) / 390 + extraTop, overflow: 'hidden' } : { width: '100%', aspectRatio: 390 / 420, borderRadius: 15, overflow: 'hidden' }}>
       {/* @ts-ignore web only */}
       <iframe ref={ref} srcDoc={HTML} style={{ border: 0, width: '100%', height: '100%' }} />
     </View>

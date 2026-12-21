@@ -1,6 +1,6 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { Pressable, ScrollView, TextInput, View } from 'react-native';
+import { Pressable, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Chip } from '../components/Chip';
 import { MoodIcon } from '../components/MoodIcon';
@@ -9,6 +9,7 @@ import { MOODS, PROMPTS } from '../lib/data';
 import { success, toast } from '../lib/feedback';
 import { slotNow, useStore } from '../lib/store';
 import { C, F, R } from '../lib/theme';
+import { KeyboardScroll } from '../components/KeyboardScroll';
 
 export default function JournalWrite() {
   const { s, accent, saveJournal } = useStore();
@@ -20,7 +21,7 @@ export default function JournalWrite() {
 
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: C.bg }}>
-      <ScrollView contentContainerStyle={{ padding: 20, gap: 14, paddingBottom: 40 }} keyboardShouldPersistTaps="handled">
+      <KeyboardScroll contentContainerStyle={{ padding: 20, gap: 14, paddingBottom: 40 }}>
         <View style={{ flexDirection: 'row' }}>
           <Chip label="Cancel" onPress={() => router.back()} />
         </View>
@@ -72,7 +73,7 @@ export default function JournalWrite() {
             router.back();
           }}
         />
-      </ScrollView>
+      </KeyboardScroll>
     </SafeAreaView>
   );
 }

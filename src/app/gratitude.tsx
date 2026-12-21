@@ -1,6 +1,6 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { Pressable, ScrollView, TextInput, View } from 'react-native';
+import { Pressable, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Chip } from '../components/Chip';
 import { Art, Button, Card, T, PaleInk } from '../components/ui';
@@ -10,6 +10,7 @@ import { success, toast } from '../lib/feedback';
 import { useStore } from '../lib/store';
 import { C, F, R } from '../lib/theme';
 import { goPro } from '../lib/goPro';
+import { KeyboardScroll } from '../components/KeyboardScroll';
 
 export default function Gratitude() {
   const { s, pro, accent, plantGratitude } = useStore();
@@ -31,7 +32,7 @@ export default function Gratitude() {
 
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: C.bg }}>
-      <ScrollView contentContainerStyle={{ padding: 20, gap: 14, paddingBottom: 40 }} keyboardShouldPersistTaps="handled">
+      <KeyboardScroll contentContainerStyle={{ padding: 20, gap: 14, paddingBottom: 40 }}>
         <View style={{ flexDirection: 'row' }}>
           <Chip label="Cancel" onPress={() => router.back()} />
         </View>
@@ -82,7 +83,7 @@ export default function Gratitude() {
           </Card></PaleInk>
         )}
         <Button label="Plant it" onPress={plant} />
-      </ScrollView>
+      </KeyboardScroll>
     </SafeAreaView>
   );
 }

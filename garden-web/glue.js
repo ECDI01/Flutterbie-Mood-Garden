@@ -24,15 +24,21 @@ function render() {
     : night() ? (pro() ? `${S.today.grat || 0} good ${S.today.grat === 1 ? 'thing' : 'things'} today, ${S.today.grat === 1 ? 'one firefly' : 'a firefly for each'}.` : 'The night garden and fireflies come with Pro.')
     : w === 'sun' ? (stg === 'butterfly' ? `${nameOf(focus())} is resting on a stem, warming ${her()} wings in the sun.` : `${nameOf(focus())} is inching from flower to flower.`)
     : w === 'storm' ? `A stormy day. ${nameOf(focus())} is tucked up safe under ${her()} leaf. Storms pass, and the rain helps your garden grow.`
+    : w === 'rain' && stg === 'butterfly' ? `Soft rain today. ${nameOf(focus())} is resting on a flower stem, sipping raindrops.`
+    : w === 'cloud' && stg === 'butterfly' ? `A cosy, cloudy day. ${nameOf(focus())} is resting on a flower stem, waiting for the sun.`
     : w === 'rain' ? (stg === 'caterpillar' ? `Soft rain today. ${nameOf(focus())} is inching through the wet grass, sipping raindrops.` : `Soft rain today. ${nameOf(focus())} is sipping a raindrop under ${her()} leaf.`)
     : stg === 'caterpillar' ? `A cosy, cloudy day. ${nameOf(focus())} is slowly inching around the garden.` : `A cosy, cloudy day. ${nameOf(focus())} is sheltering under ${her()} leaf.`;
   const gbox = `<div class="garden" id="garden" style="aspect-ratio:${gw()}/420">${gardenSVG()}${free}${dewHTML()}${ladiesHTML()}${beesHTML()}${fly}${can}${S.full ? '' : '<button class="gbtn" data-gfull aria-label="Full screen garden"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>'}</div>`;
   if (S.full) {
     const sc = skyCol(), dk = night() || weatherNow() === 'storm';
     $('root').innerHTML = `<div class="gfull" style="background:${sc}">${S.land ? '' : `<div class="gsky">${gardenSVG({ sky: 1, h: 380 })}${orbHTML()}</div>`}<div class="gtop" style="top:${(S.padTop || 0) + 12}px${S.land ? ';left:150px;right:20px' : ''}"><div class="gmsg" style="color:${dk ? '#eef2ff' : '#2a3a31'}">${msg}</div><button class="gbtn" data-gland aria-label="Rotate" style="margin-right:8px"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="3" width="10" height="18" rx="2" transform="rotate(${S.land ? 0 : 90} 12 12)"/><path d="M3 8a9 9 0 0 1 5-5M21 16a9 9 0 0 1-5 5"/></svg></button><button class="gbtn" data-gexit aria-label="Close full screen"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>${gbox}</div>`;
-  } else $('root').innerHTML = gbox;
+  } else {
+    // Hero garden: any extra height above the drawing is filled with the same flat sky colour.
+    document.body.style.background = skyCol();
+    $('root').innerHTML = `<div style="height:100%;display:flex;flex-direction:column;justify-content:flex-end">${gbox}</div>`;
+  }
   placeMascot();
-  post({ type: 'status', msg, night: night(), season: seasonNow() });
+  post({ type: 'status', msg, night: night(), dark: night() || weatherNow() === 'storm', season: seasonNow() });
 }
 
 // The resting butterfly: side-on with wings folded, head up, clinging to a stem.
@@ -66,6 +72,7 @@ function placeMascot() {
     // Cling head-up to the stem of the tallest flower (the stem sits at 3/4 across the drawing).
     const fl = S.flowers.filter((f) => pro() || !isMemory(f)).slice(-40);
     el.style.transition = 'none';
+    if (weatherNow() === 'storm' && !night()) { set(52, 300); return; } // safe under the big leaf
     if (!fl.length) { set(GW > 390 ? GW * 0.55 : 250, 330); return; }
     // Tallest flower that isn't squeezed against the edge of the garden.
     let bi = -1; fl.forEach((f, i) => { const x0 = flowerPos(i)[0]; if (x0 > 70 && x0 < GW - 30 && (bi < 0 || f.s > fl[bi].s)) bi = i; });

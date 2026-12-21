@@ -1,4 +1,5 @@
 import { router } from 'expo-router';
+import { StatusBar } from 'expo-status-bar';
 import { useCallback, useMemo, useState } from 'react';
 import { Modal, Pressable, View } from 'react-native';
 import * as ScreenOrientation from 'expo-screen-orientation';
@@ -50,10 +51,12 @@ export default function Garden() {
   const slot = slotNow();
   const greet = slot === 'evening' ? 'Good evening' : slot === 'afternoon' ? 'Good afternoon' : 'Good morning';
 
+  const [skyDark, setSkyDark] = useState(false);
   const onMessage = useCallback((m: GardenMsg) => {
     if (m.type === 'status') {
       setMsg(m.msg);
       setNight(m.night);
+      setSkyDark(!!m.dark);
     } else if (m.type === 'flower') setFlowerId(m.id);
     else if (m.type === 'bfly') setBfly(m.i);
     else if (m.type === 'bee') setDetail({ kind: 'friends', id: m.id });
@@ -82,21 +85,29 @@ export default function Garden() {
   const top = Object.entries(counts).sort((a, b) => b[1] - a[1])[0];
 
   return (
-    <SafeAreaView edges={['top']} style={{ flex: 1, backgroundColor: C.bg }}>
-      <ScrollView contentContainerStyle={{ padding: 18, gap: 14, paddingBottom: 40 }}>
-        <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
-          <View>
-            <T weight="bold" style={{ color: C.soft, fontSize: 14 }}>
-              {fmtDate(new Date())}
-            </T>
-            <T weight="heavy" style={{ fontSize: 28 }}>
-              {greet}
-            </T>
+    <SafeAreaView edges={[]} style={{ flex: 1, backgroundColor: C.bg }}>
+      <StatusBar style={skyDark || s.dark ? 'light' : 'dark'} />
+      <ScrollView contentContainerStyle={{ paddingBottom: 40 }}>
+        {/* The garden fills the top of the screen; the day, date and greeting sit in its sky. */}
+        <View>
+          <GardenView state={state} onMessage={onMessage} hero extraTop={insets.top + 74} />
+          <View pointerEvents="box-none" style={{ position: 'absolute', top: insets.top + 10, left: 18, right: 18, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+            <View pointerEvents="none">
+              <T weight="bold" style={{ color: skyDark ? '#d8def5' : '#4c5d53', fontSize: 14 }}>
+                {fmtDate(new Date())}
+              </T>
+              <T weight="heavy" style={{ fontSize: 28, color: skyDark ? '#ffffff' : '#2a3a31' }}>
+                {greet}
+              </T>
+            </View>
+            <Pressable onPress={() => router.push('/support')} accessibilityRole="button" style={{ backgroundColor: 'rgba(255,255,255,.85)', borderRadius: 999, paddingHorizontal: 14, paddingVertical: 9 }}>
+              <T weight="bold" style={{ color: '#2a3a31', fontSize: 14 }}>
+                Need support?
+              </T>
+            </Pressable>
           </View>
-          <Chip label="Need support?" onPress={() => router.push('/support')} />
         </View>
-
-        <GardenView state={state} onMessage={onMessage} />
+        <View style={{ padding: 18, paddingTop: 10, gap: 14 }}>
         <T
           weight="semibold"
           style={{ color: C.soft, fontSize: 14, textAlign: 'center', textDecorationLine: /\bPro\b/.test(msg) ? 'underline' : 'none' }}
@@ -230,6 +241,7 @@ export default function Garden() {
             {s.flowers.length} {s.flowers.length === 1 ? 'flower' : 'flowers'} planted · tap any flower to read its entry
           </T>
         </Card>
+        </View>
       </ScrollView>
 
       <Modal visible={full} animationType="fade" statusBarTranslucent navigationBarTranslucent supportedOrientations={['portrait', 'landscape']} onRequestClose={exitFull}>

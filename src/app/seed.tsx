@@ -1,7 +1,7 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import * as Sharing from 'expo-sharing';
 import { useRef, useState } from 'react';
-import { Platform, Pressable, ScrollView, ViewInstance, Share, TextInput, View } from 'react-native';
+import { Platform, Pressable, ViewInstance, Share, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { captureRef } from 'react-native-view-shot';
 import { Chip } from '../components/Chip';
@@ -12,6 +12,7 @@ import { toast } from '../lib/feedback';
 import { focus } from '../lib/lifecycle';
 import { useStore } from '../lib/store';
 import { C, F, R } from '../lib/theme';
+import { KeyboardScroll } from '../components/KeyboardScroll';
 
 // A thank-you seed: a little flower card for someone you're grateful for. Free for everyone (Pro flowers need Pro).
 export default function Seed() {
@@ -46,7 +47,7 @@ export default function Seed() {
   const input = { backgroundColor: C.card, borderRadius: R.button, borderWidth: 1, borderColor: C.border, padding: 14, fontFamily: F.regular, fontSize: 16, color: C.ink } as const;
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: C.bg }}>
-      <ScrollView contentContainerStyle={{ padding: 20, gap: 12, paddingBottom: 40 }} keyboardShouldPersistTaps="handled">
+      <KeyboardScroll contentContainerStyle={{ padding: 20, gap: 12, paddingBottom: 40 }}>
         <Pressable onPress={() => router.back()} accessibilityRole="button" style={{ alignSelf: 'flex-start', paddingVertical: 6 }}>
           <T weight="semibold" style={{ color: C.soft }}>
             ‹ Back
@@ -102,7 +103,7 @@ export default function Seed() {
         </View>
         <View style={{ height: 8 }} />
         <Button label="Share card" onPress={share} />
-      </ScrollView>
+      </KeyboardScroll>
     </SafeAreaView>
   );
 }

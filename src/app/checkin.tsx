@@ -1,7 +1,7 @@
 import { Image } from 'expo-image';
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { Pressable, ScrollView, TextInput, View } from 'react-native';
+import { Pressable, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Chip } from '../components/Chip';
 import { EmotionWheel } from '../components/EmotionWheel';
@@ -16,6 +16,7 @@ import { pickPhoto } from '../lib/photos';
 import { dayKey, newId, slotNow, useStore, When } from '../lib/store';
 import { C, F, R } from '../lib/theme';
 import { goPro } from '../lib/goPro';
+import { KeyboardScroll } from '../components/KeyboardScroll';
 
 export default function CheckIn() {
   const { s, pro, accent, update, saveCheckIn } = useStore();
@@ -63,7 +64,7 @@ export default function CheckIn() {
 
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: C.bg }}>
-      <ScrollView contentContainerStyle={{ padding: 20, gap: 14, paddingBottom: 40 }} keyboardShouldPersistTaps="handled">
+      <KeyboardScroll contentContainerStyle={{ padding: 20, gap: 14, paddingBottom: 40 }}>
         <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
           <Chip label="Cancel" onPress={() => router.back()} />
           <View style={{ flexDirection: 'row', backgroundColor: C.chip, borderRadius: 12, padding: 3 }}>
@@ -200,7 +201,7 @@ export default function CheckIn() {
         <View style={{ opacity: mood ? 1 : 0.5 }}>
           <Button label="Save check-in" onPress={save} />
         </View>
-      </ScrollView>
+      </KeyboardScroll>
 
       <PalManager kind={manage || 'friends'} open={!!manage} onClose={() => setManage('')} night={false} />
       <Sheet open={tagSheet} onClose={() => setTagSheet(false)} title="Add your own tag">
