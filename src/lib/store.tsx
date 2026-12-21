@@ -33,6 +33,7 @@ export type AppState = {
   proTest: boolean;
   theme: ThemeKey;
   scale: MoodScale;
+  appIcon: string;
   reminder: boolean;
   checkInDays: string[]; // dates (YYYY-MM-DD) with at least one check-in
   checkIns: CheckIn[];
@@ -85,6 +86,7 @@ const fresh = (): AppState => ({
   proTest: false,
   theme: 'petal',
   scale: 'faces',
+  appIcon: 'Petal',
   reminder: true,
   checkInDays: [],
   checkIns: [],

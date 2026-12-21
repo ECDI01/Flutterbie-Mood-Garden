@@ -7,6 +7,9 @@ import { Screen } from '../../components/Screen';
 import { Sheet } from '../../components/Sheet';
 import { countryOf } from '../../lib/support';
 import { toast } from '../../lib/feedback';
+import { butterflyOpenSvg } from '../../lib/art';
+import { ICON_CHOICES, setAppIcon } from '../../lib/appIcon';
+import { SvgXml } from 'react-native-svg';
 import { CountryList, ScalePicker } from '../../components/Pickers';
 import { Button, Card, T } from '../../components/ui';
 import { useStore } from '../../lib/store';
@@ -91,6 +94,35 @@ export default function Settings() {
                   )}
                 </View>
                 <T style={{ fontSize: 12, color: C.soft }}>{t.n}</T>
+              </Pressable>
+            );
+          })}
+        </View>
+      </Card>
+
+      <Card style={{ gap: 12 }}>
+        <T weight="bold">App icon</T>
+        <T style={{ color: C.soft, fontSize: 14 }}>Choose which Flutterbie sits on your home screen.</T>
+        <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
+          {ICON_CHOICES.map((ic, i) => {
+            const on = s.appIcon === ic.k;
+            return (
+              <Pressable
+                key={ic.k}
+                accessibilityRole="radio"
+                accessibilityLabel={`${ic.n} butterfly icon`}
+                accessibilityState={{ selected: on }}
+                onPress={async () => {
+                  if (on) return;
+                  const ok = await setAppIcon(ic.k);
+                  update({ appIcon: ic.k });
+                  toast(ok ? 'Your app icon will change in a moment' : 'Icon saved');
+                }}
+                style={{ alignItems: 'center', gap: 4 }}>
+                <View style={{ width: 52, height: 52, borderRadius: 14, borderWidth: on ? 3 : 1, borderColor: on ? accent.acc : C.border, alignItems: 'center', justifyContent: 'center' }}>
+                  <SvgXml xml={butterflyOpenSvg([0, 1, 2, 3, 4][i])} width={42} height={42} />
+                </View>
+                <T style={{ fontSize: 12, color: C.soft }}>{ic.n}</T>
               </Pressable>
             );
           })}

@@ -15,13 +15,8 @@
       "package": "com.flutterbie.moodgarden",
       "versionCode": 1,
       "allowBackup": false,
-      "adaptiveIcon": {
-        "backgroundColor": "#FFF6FA",
-        "foregroundImage": "./assets/android-icon-foreground.png",
-        "backgroundImage": "./assets/android-icon-background.png",
-        "monochromeImage": "./assets/android-icon-monochrome.png"
-      },
-      "predictiveBackGestureEnabled": false
+      "predictiveBackGestureEnabled": false,
+      "icon": "./assets/icons/icon-petal.png"
     },
     "plugins": [
       "expo-router",
@@ -34,7 +29,40 @@
           "backgroundColor": "#FBFDF9"
         }
       ],
-      "expo-image"
+      "expo-image",
+      [
+        "expo-alternate-app-icons",
+        [
+          {
+            "name": "Sky",
+            "ios": "./assets/icons/icon-sky.png",
+            "android": {
+              "foregroundImage": "./assets/icons/icon-sky.png"
+            }
+          },
+          {
+            "name": "Sunset",
+            "ios": "./assets/icons/icon-sunset.png",
+            "android": {
+              "foregroundImage": "./assets/icons/icon-sunset.png"
+            }
+          },
+          {
+            "name": "Moonlight",
+            "ios": "./assets/icons/icon-moonlight.png",
+            "android": {
+              "foregroundImage": "./assets/icons/icon-moonlight.png"
+            }
+          },
+          {
+            "name": "Meadow",
+            "ios": "./assets/icons/icon-meadow.png",
+            "android": {
+              "foregroundImage": "./assets/icons/icon-meadow.png"
+            }
+          }
+        ]
+      ]
     ],
     "experiments": {
       "typedRoutes": false
