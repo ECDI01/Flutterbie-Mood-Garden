@@ -12,12 +12,16 @@ import { ICON_CHOICES, setAppIcon } from '../../lib/appIcon';
 import { SvgXml } from 'react-native-svg';
 import { CountryList, ScalePicker } from '../../components/Pickers';
 import { Button, Card, T } from '../../components/ui';
+import { Chip } from '../../components/Chip';
+import { LockSheet } from '../../components/LockSheet';
+import { clearLock } from '../../lib/lock';
+import { timeLabel } from '../../lib/reminders';
 import { useStore } from '../../lib/store';
 import { C, THEMES } from '../../lib/theme';
 
 export default function Settings() {
   const { s, pro, days, accent, update, startFresh, testQuietDay, addTestDays } = useStore();
-  const [sheet, setSheet] = useState<'' | 'country' | 'scale'>('');
+  const [sheet, setSheet] = useState<'' | 'country' | 'scale' | 'time' | 'lock'>('');
   const c = countryOf(s.country);
   return (
     <Screen title="Settings">
@@ -34,11 +38,30 @@ export default function Settings() {
         <ListRow title="Mood scale" sub={s.scale[0].toUpperCase() + s.scale.slice(1)} onPress={() => setSheet('scale')} />
         <ListRow
           title="Reminders"
-          sub="8:00 pm · gentle"
-          last
+          sub={s.reminder ? `${timeLabel(s.reminderTime)} · tap to change the time` : 'Off'}
+          onPress={() => setSheet('time')}
           right={<Switch value={s.reminder} onValueChange={(v) => update({ reminder: v })} trackColor={{ true: accent.acc, false: '#d5ddd7' }} thumbColor="#fff" />}
         />
+        <ListRow title="App lock" sub={s.lockType ? `On · ${s.lockType === 'pin' ? '4-digit PIN' : 'Password'}` : 'Off'} onPress={() => setSheet('lock')} last />
       </List>
+      <LockSheet open={sheet === 'lock'} onClose={() => setSheet('')} />
+      <Sheet open={sheet === 'time'} onClose={() => setSheet('')} title="Reminder time">
+        <T style={{ color: C.soft }}>One gentle nudge a day. Pick whatever suits you.</T>
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+          {['07:00', '08:00', '09:00', '12:30', '17:00', '18:00', '19:00', '20:00', '21:00', '22:00'].map((hm) => (
+            <Chip
+              key={hm}
+              label={timeLabel(hm)}
+              on={s.reminderTime === hm}
+              onPress={() => {
+                update({ reminderTime: hm, reminder: true });
+                setSheet('');
+                toast(`Reminder set for ${timeLabel(hm)}`);
+              }}
+            />
+          ))}
+        </View>
+      </Sheet>
       <Sheet open={sheet === 'country'} onClose={() => setSheet('')} title="Where do you live?">
         <CountryList value={s.country} onPick={(code) => { update({ country: code }); setSheet(''); }} />
       </Sheet>
@@ -159,6 +182,7 @@ export default function Settings() {
         kind="soft"
         label="Start fresh (clears everything)"
         onPress={async () => {
+          await clearLock();
           await startFresh();
           router.replace('/welcome');
         }}

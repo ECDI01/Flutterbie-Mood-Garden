@@ -54,6 +54,8 @@ export type AppState = {
   lastTick: string; // last day the garden's quiet-day rules were applied
   rain: number; // rain bank, 0–5: low days fill the watering can
   lowRun: number; // low check-ins in a row
+  reminderTime: string; // 'HH:MM', local
+  lockType: '' | 'pin' | 'pw'; // the code itself is hashed in secure storage
   firstOpened: string;
 };
 
@@ -120,6 +122,8 @@ const fresh = (): AppState => ({
   lastTick: today(),
   rain: 0,
   lowRun: 0,
+  reminderTime: '20:00',
+  lockType: '',
   firstOpened: today(),
 });
 

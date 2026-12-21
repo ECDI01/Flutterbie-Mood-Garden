@@ -63,7 +63,15 @@
           }
         ]
       ],
-      "expo-sharing"
+      "expo-sharing",
+      "expo-secure-store",
+      [
+        "expo-notifications",
+        {
+          "icon": "./assets/icons/notification.png",
+          "color": "#e9799d"
+        }
+      ]
     ],
     "experiments": {
       "typedRoutes": false
