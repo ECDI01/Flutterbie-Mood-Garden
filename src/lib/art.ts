@@ -44,3 +44,41 @@ export function moodFaceSvg(l: number) {
   const my = ['M17 35 Q25 28 33 35', 'M17 34 Q25 30 33 34', 'M17 33 L33 33', 'M17 31 Q25 37 33 31', 'M15 30 Q25 41 35 30'][l];
   return `<svg viewBox="0 0 50 50"><circle cx="25" cy="25" r="23" fill="${c}"/><circle cx="18" cy="21" r="2.8" fill="#2f3b45"/><circle cx="32" cy="21" r="2.8" fill="#2f3b45"/><circle cx="12" cy="29" r="3.5" fill="#fff" opacity=".35"/><circle cx="38" cy="29" r="3.5" fill="#fff" opacity=".35"/><path d="${my}" stroke="#2f3b45" stroke-width="2.6" fill="none" stroke-linecap="round"/></svg>`;
 }
+
+// ---- Flowers (one type per gratitude category) ----
+export type FlowerKind = 'rose' | 'daisy' | 'sun' | 'wild' | 'tulip' | 'lavender' | 'bluebell' | 'poppy' | 'forget';
+const range = (n: number) => Array.from({ length: n }, (_, i) => i);
+
+function head(f: FlowerKind, g = false) {
+  const G = 'url(#gold)';
+  switch (f) {
+    case 'rose':
+      return `<circle r="11" fill="${g ? G : '#e86a8a'}"/><circle r="7.5" fill="${g ? '#ffe9a8' : '#f28ba5'}"/><path d="M-4 0 a4 4 0 1 1 4 4" stroke="${g ? '#c9962a' : '#c94f70'}" fill="none" stroke-width="1.8"/>`;
+    case 'daisy':
+      return range(9).map((i) => `<ellipse rx="3.4" ry="8" transform="rotate(${i * 40}) translate(0 -8)" fill="${g ? G : '#ffffff'}" stroke="#e8dfd0" stroke-width=".6"/>`).join('') + `<circle r="4.6" fill="#ffc93c"/>`;
+    case 'sun':
+      return range(14).map((i) => `<ellipse rx="3.6" ry="9" transform="rotate(${i * 25.7}) translate(0 -11)" fill="${g ? G : '#ffcf3f'}"/>`).join('') + `<circle r="8.5" fill="#8a5a2b"/><circle r="5" fill="#6e4520"/>`;
+    case 'wild':
+      return ([[-7, 4, '#b48ee6'], [6, -2, '#8fb8ff'], [0, -9, '#f6a8c0']] as const)
+        .map(([x, y, c]) => `<line x1="0" y1="10" x2="${x}" y2="${y}" stroke="#5fa86f" stroke-width="1.6"/><g transform="translate(${x} ${y})">${[0, 72, 144, 216, 288].map((a) => `<circle r="3" transform="rotate(${a}) translate(0 -3.4)" fill="${g ? G : c}"/>`).join('')}<circle r="1.8" fill="#ffd86b"/></g>`)
+        .join('');
+    case 'tulip':
+      return `<path d="M-9 -1 Q-10 -15 -4 -17 L0 -10 L4 -17 Q10 -15 9 -1 Q0 7 -9 -1Z" fill="${g ? G : '#ff9f6b'}"/><path d="M-3 -2 Q0 -14 3 -2" fill="#ffb98f"/>`;
+    case 'lavender':
+      return range(7).map((i) => `<ellipse cx="${i % 2 ? 2.4 : -2.4}" cy="${4 - i * 4}" rx="2.8" ry="3.6" fill="${g ? G : i % 2 ? '#a78bd8' : '#bba3e6'}"/>`).join('');
+    case 'bluebell':
+      return `<path d="M0 6 Q2 -8 12 -6" stroke="#5fa86f" stroke-width="1.8" fill="none"/>` + [[2, -3], [7, -7], [12, -4]].map(([x, y]) => `<path d="M${x - 3} ${y} Q${x} ${y - 7} ${x + 3} ${y} L${x + 4} ${y + 5} Q${x} ${y + 3} ${x - 4} ${y + 5}Z" fill="${g ? G : '#7f9cf5'}"/>`).join('');
+    case 'poppy':
+      return [0, 90, 180, 270].map((a) => `<circle r="6.5" transform="rotate(${a + 45}) translate(0 -5.5)" fill="${g ? G : '#ff6b5b'}"/>`).join('') + `<circle r="3.6" fill="#2f2a3a"/>`;
+    case 'forget':
+      return [[-6, 2], [5, 3], [0, -6], [7, -6], [-7, -6]].map(([x, y]) => `<g transform="translate(${x} ${y})">${[0, 72, 144, 216, 288].map((a) => `<circle r="2.3" transform="rotate(${a}) translate(0 -2.4)" fill="${g ? G : '#8fc7ff'}"/>`).join('')}<circle r="1.3" fill="#ffd86b"/></g>`).join('');
+  }
+}
+
+export function flowerSvg(f: FlowerKind, h: number, gold = false) {
+  return `<path d="M0 0 Q-5 ${-h / 2} 0 ${-h}" stroke="#5fa86f" stroke-width="3" fill="none" stroke-linecap="round"/><ellipse cx="-7" cy="${-h * 0.38}" rx="8" ry="3.4" fill="#7cc49a" transform="rotate(-28 -7 ${-h * 0.38})"/><ellipse cx="6" cy="${-h * 0.6}" rx="6" ry="2.8" fill="#8fd3a8" transform="rotate(25 6 ${-h * 0.6})"/><g transform="translate(0 ${-h})">${head(f, gold)}</g>`;
+}
+
+export function miniFlowerSvg(f: FlowerKind, gold = false) {
+  return `<svg viewBox="-20 -52 40 56"><defs><linearGradient id="gold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff1a8"/><stop offset="1" stop-color="#e5b23a"/></linearGradient></defs>${flowerSvg(f, 32, gold)}</svg>`;
+}

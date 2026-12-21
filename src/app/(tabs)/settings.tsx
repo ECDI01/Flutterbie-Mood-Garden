@@ -1,15 +1,46 @@
 import Constants from 'expo-constants';
 import { router } from 'expo-router';
+import { useState } from 'react';
 import { Pressable, Switch, View } from 'react-native';
+import { List, ListRow } from '../../components/ListRow';
 import { Screen } from '../../components/Screen';
+import { Sheet } from '../../components/Sheet';
+import { countryOf } from '../../lib/support';
+import { CountryList, ScalePicker } from '../../components/Pickers';
 import { Button, Card, T } from '../../components/ui';
 import { useStore } from '../../lib/store';
 import { C, THEMES } from '../../lib/theme';
 
 export default function Settings() {
   const { s, pro, accent, update, startFresh } = useStore();
+  const [sheet, setSheet] = useState<'' | 'country' | 'scale'>('');
+  const c = countryOf(s.country);
   return (
     <Screen title="Settings">
+      <List>
+        <ListRow title="Need support?" sub={`Services for ${c.name}`} onPress={() => router.push('/support')} />
+        <ListRow
+          title="Country & seasons"
+          sub={`${c.name} · ${c.hemisphere === 'south' ? 'Southern' : 'Northern'} Hemisphere`}
+          onPress={() => setSheet('country')}
+          last
+        />
+      </List>
+      <List>
+        <ListRow title="Mood scale" sub={s.scale[0].toUpperCase() + s.scale.slice(1)} onPress={() => setSheet('scale')} />
+        <ListRow
+          title="Reminders"
+          sub="8:00 pm · gentle"
+          last
+          right={<Switch value={s.reminder} onValueChange={(v) => update({ reminder: v })} trackColor={{ true: accent.acc, false: '#d5ddd7' }} thumbColor="#fff" />}
+        />
+      </List>
+      <Sheet open={sheet === 'country'} onClose={() => setSheet('')} title="Where do you live?">
+        <CountryList value={s.country} onPick={(code) => { update({ country: code }); setSheet(''); }} />
+      </Sheet>
+      <Sheet open={sheet === 'scale'} onClose={() => setSheet('')} title="Mood scale">
+        <ScalePicker value={s.scale} onPick={(k) => { update({ scale: k }); setSheet(''); }} />
+      </Sheet>
       <Card style={{ gap: 10 }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
           <View style={{ flex: 1, paddingRight: 12 }}>
@@ -72,6 +103,9 @@ export default function Settings() {
         </T>
       </Card>
 
+      <List>
+        <ListRow title="Restart onboarding" onPress={() => router.push('/welcome')} last />
+      </List>
       <Button
         kind="soft"
         label="Start fresh (clears everything)"

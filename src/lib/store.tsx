@@ -5,6 +5,8 @@ import { THEMES, ThemeKey } from './theme';
 
 const KEY = 'flutterbie.state.v1';
 
+export type MoodScale = 'faces' | 'colours' | 'emoji';
+
 export type AppState = {
   version: 1;
   onboarded: boolean;
@@ -12,6 +14,8 @@ export type AppState = {
   // Tester-only switch. Replaced by real purchases (RevenueCat) before launch.
   proTest: boolean;
   theme: ThemeKey;
+  scale: MoodScale;
+  reminder: boolean;
   checkInDays: string[]; // dates (YYYY-MM-DD) with at least one check-in
   firstOpened: string;
 };
@@ -24,6 +28,8 @@ const fresh = (): AppState => ({
   country: 'AU',
   proTest: false,
   theme: 'petal',
+  scale: 'faces',
+  reminder: true,
   checkInDays: [],
   firstOpened: today(),
 });
