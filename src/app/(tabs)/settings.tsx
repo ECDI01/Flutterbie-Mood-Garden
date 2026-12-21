@@ -16,7 +16,7 @@ import { useStore } from '../../lib/store';
 import { C, THEMES } from '../../lib/theme';
 
 export default function Settings() {
-  const { s, pro, accent, update, startFresh, testQuietDay } = useStore();
+  const { s, pro, days, accent, update, startFresh, testQuietDay, addTestDays } = useStore();
   const [sheet, setSheet] = useState<'' | 'country' | 'scale'>('');
   const c = countryOf(s.country);
   return (
@@ -144,8 +144,13 @@ export default function Settings() {
             testQuietDay();
             toast('A quiet day has passed');
           }}
-          last
         />
+        <ListRow
+          title="Tester: add a check-in day"
+          sub={`Moves Flutterbie's life cycle on by one day (now ${days}). Chrysalis at 10, butterfly at 20, flight at 30.`}
+          onPress={() => addTestDays(1)}
+        />
+        <ListRow title="Tester: add 5 check-in days" onPress={() => addTestDays(5)} last />
       </List>
       <List>
         <ListRow title="Restart onboarding" onPress={() => router.push('/welcome')} last />

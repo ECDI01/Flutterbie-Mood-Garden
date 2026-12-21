@@ -3,6 +3,8 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { AppState as RNAppState } from 'react-native';
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import { THEMES, ThemeKey } from './theme';
+import { FIRST, focus, grow, Member, stageOf } from './lifecycle';
+import { Stage } from './data';
 
 const KEY = 'flutterbie.state.v1';
 
@@ -23,6 +25,7 @@ export type CheckIn = {
 };
 export type JournalEntry = { id: string; date: string; at: string; when: When; mood: number | null; title: string; text: string };
 export type Tag = { k: string; n: string };
+export type Celebration = '' | 'chrysalis' | 'butterfly' | 'flown' | 'newgen';
 export type Flower = { id: string; cat: string; text: string; date: string; s: number; p: number }; // s = size now, p = peak size
 
 export type AppState = {
@@ -36,6 +39,8 @@ export type AppState = {
   appIcon: string;
   reminder: boolean;
   checkInDays: string[]; // dates (YYYY-MM-DD) with at least one check-in
+  fam: Member[]; // every butterfly; the last one is the current focus
+  testDays: number; // tester-only extra check-in days
   checkIns: CheckIn[];
   journal: JournalEntry[];
   customTags: Tag[]; // Pro
@@ -55,6 +60,15 @@ export const slotNow = (): When => {
   const h = new Date().getHours();
   return h < 12 ? 'morning' : h < 17 ? 'afternoon' : 'evening';
 };
+
+// Moves the life cycle on to a new number of check-in days and says what to celebrate.
+function advance(st: AppState, days: number, pro: boolean): { fam: Member[]; kind: Celebration } {
+  const before = stageOf(focus(st.fam), st.checkInDays.length + st.testDays);
+  const fam = grow(st.fam, days, pro);
+  if (fam.length > st.fam.length) return { fam, kind: 'newgen' };
+  const after: Stage = stageOf(focus(fam), days);
+  return { fam, kind: after !== before ? (after as Celebration) : '' };
+}
 
 export const daysBetween = (a: string, b: string) => {
   const [y1, m1, d1] = a.split('-').map(Number);
@@ -89,6 +103,8 @@ const fresh = (): AppState => ({
   appIcon: 'Petal',
   reminder: true,
   checkInDays: [],
+  fam: [FIRST],
+  testDays: 0,
   checkIns: [],
   journal: [],
   customTags: [],
@@ -112,6 +128,10 @@ type Ctx = {
   plantGratitude: (cat: string, text: string) => number;
   testQuietDay: () => void; // tester tool: a day passes with no gratitude
   deleteCheckIn: (id: string) => void;
+  days: number; // check-in days so far
+  celebrate: Celebration;
+  setCelebrate: (c: Celebration) => void;
+  addTestDays: (n: number) => void;
   pendingSheet: '' | 'low';
   setPendingSheet: (v: '' | 'low') => void;
   startFresh: () => Promise<void>;
@@ -146,6 +166,16 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
 
   const update = useCallback((patch: Partial<AppState>) => setS((prev) => ({ ...prev, ...patch })), []);
   const [pendingSheet, setPendingSheet] = useState<'' | 'low'>('');
+  const [celebrate, setCelebrate] = useState<Celebration>('');
+  const addTestDays = useCallback(
+    (n: number) => {
+      const next = advance(s, s.checkInDays.length + s.testDays + n, s.proTest);
+      setS((prev) => ({ ...prev, testDays: prev.testDays + n, fam: next.fam }));
+      if (next.kind) setCelebrate(next.kind);
+    },
+    [s],
+  );
+  const days = s.checkInDays.length + s.testDays;
 
   const saveCheckIn = useCallback(
     (c: Omit<CheckIn, 'id' | 'at' | 'date'>) => {
@@ -154,17 +184,21 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       const showSupport = lowRun >= 3; // several low check-ins in a row
       const date = today();
       const ci: CheckIn = { ...c, id: newId(), at: new Date().toISOString(), date };
+      const newDay = !s.checkInDays.includes(date);
+      const next = newDay ? advance(s, s.checkInDays.length + s.testDays + 1, s.proTest) : null;
       setS((prev) => ({
         ...prev,
         checkIns: [...prev.checkIns, ci],
         checkInDays: prev.checkInDays.includes(date) ? prev.checkInDays : [...prev.checkInDays, date],
+        fam: next ? next.fam : prev.fam,
         rain: low ? Math.min(5, prev.rain + 1) : prev.rain,
         lowRun,
       }));
       if (showSupport) setPendingSheet('low');
+      else if (next?.kind) setCelebrate(next.kind);
       return { low, showSupport };
     },
-    [s.lowRun],
+    [s],
   );
 
   const saveJournal = useCallback((j: Omit<JournalEntry, 'id' | 'at' | 'date'>) => {
@@ -213,8 +247,8 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   }, [s.theme, pro]);
 
   const value = useMemo(
-    () => ({ ready, s, pro, accent, update, saveCheckIn, saveJournal, deleteJournal, deleteCheckIn, plantGratitude, testQuietDay, pendingSheet, setPendingSheet, startFresh }),
-    [ready, s, pro, accent, update, saveCheckIn, saveJournal, deleteJournal, deleteCheckIn, plantGratitude, testQuietDay, pendingSheet, startFresh],
+    () => ({ ready, s, pro, accent, update, saveCheckIn, saveJournal, deleteJournal, deleteCheckIn, plantGratitude, testQuietDay, days, celebrate, setCelebrate, addTestDays, pendingSheet, setPendingSheet, startFresh }),
+    [ready, s, pro, accent, update, saveCheckIn, saveJournal, deleteJournal, deleteCheckIn, plantGratitude, testQuietDay, days, celebrate, addTestDays, pendingSheet, startFresh],
   );
   return <StoreContext.Provider value={value}>{children}</StoreContext.Provider>;
 }

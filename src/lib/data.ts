@@ -71,3 +71,18 @@ export const CATS = [
   { k: 'kind', n: 'Kindness', f: 'forget', fn: 'Forget-me-not', pro: true },
 ] as const;
 export const catOf = (k: string) => CATS.find((c) => c.k === k) || CATS[0];
+
+// Names of the five standard colour sets (Free always uses the first, Buttercup).
+export const SETN = ['Buttercup', 'Peach', 'Lilac', 'Sky', 'Rose'];
+
+// Pro: beyond the five sets, each new caterpillar can get a brand-new, never-repeated
+// colour combination (generated with the golden angle, as in the preview).
+const hsl = (h: number, s: number, l: number) => `hsl(${Math.round(h) % 360} ${s}% ${l}%)`;
+export function ensureGen(g: number) {
+  while (GENS.length <= g) {
+    const i = GENS.length, h = (25 + i * 137.508) % 360, h2 = (h + [120, 180, 240, 90, 150, 210][i % 6]) % 360;
+    GENS.push({ c: [hsl(h, 70, 72), hsl(h2, 75, 84), hsl(h, 45, 50)], h: [hsl(h, 75, 90), hsl(h2, 75, 88)], w: i });
+    while (WINGS.length < i) WINGS.push(WINGS[0]);
+    WINGS[i] = { n: 'One of a kind', a: hsl(h, 70, 76), b: hsl(h2, 80, 78), d: '#fff' };
+  }
+}

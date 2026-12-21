@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { Pressable, View } from 'react-native';
 import { AddSheet } from '../../components/AddSheet';
 import { LowMoodSheet } from '../../components/LowMoodSheet';
+import { Celebration } from '../../components/Celebration';
 import { SvgXml } from 'react-native-svg';
 import { ICONS } from '../../components/icons';
 import { useStore } from '../../lib/store';
@@ -49,6 +50,7 @@ export default function TabsLayout() {
     </Tabs>
     <AddSheet open={add} onClose={() => setAdd(false)} />
     <LowMoodSheet />
+    <Celebration />
     </>
   );
 }

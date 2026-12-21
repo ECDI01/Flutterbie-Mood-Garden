@@ -6,6 +6,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { ScrollView } from 'react-native';
 import { Chip } from '../../components/Chip';
+import { ButterflySheet } from '../../components/ButterflySheet';
 import { MoodIcon } from '../../components/MoodIcon';
 import { Sheet } from '../../components/Sheet';
 import { Art, Button, Card, T } from '../../components/ui';
@@ -20,14 +21,15 @@ import { C, R } from '../../lib/theme';
 const fmtDate = (d: Date, o: Intl.DateTimeFormatOptions = { weekday: 'long', day: 'numeric', month: 'long' }) => d.toLocaleDateString('en-AU', o);
 
 export default function Garden() {
-  const { s, pro, accent, saveCheckIn } = useStore();
+  const { s, pro, days, accent, saveCheckIn } = useStore();
+  const [bfly, setBfly] = useState<number | null>(null);
   const [msg, setMsg] = useState('');
   const [night, setNight] = useState(false);
   const [flowerId, setFlowerId] = useState<string | null>(null);
   const [full, setFull] = useState(false);
   const [land, setLand] = useState(false);
   const insets = useSafeAreaInsets();
-  const state = useMemo(() => gardenState(s, pro), [s, pro]);
+  const state = useMemo(() => gardenState(s, pro, days), [s, pro, days]);
   const fullState = useMemo(() => ({ ...state, full: 1, land: land ? 1 : 0, padTop: land ? 4 : insets.top }), [state, land, insets.top]);
   const exitFull = useCallback(() => {
     setFull(false);
@@ -45,6 +47,7 @@ export default function Garden() {
       setMsg(m.msg);
       setNight(m.night);
     } else if (m.type === 'flower') setFlowerId(m.id);
+    else if (m.type === 'bfly') setBfly(m.i);
     else if (m.type === 'full') setFull(true);
     else if (m.type === 'exit') exitFull();
     else if (m.type === 'land')
@@ -128,6 +131,8 @@ export default function Garden() {
       <Modal visible={full} animationType="fade" statusBarTranslucent navigationBarTranslucent supportedOrientations={['portrait', 'landscape']} onRequestClose={exitFull}>
         <GardenView fill state={fullState} onMessage={onMessage} />
       </Modal>
+
+      <ButterflySheet i={bfly} onClose={() => setBfly(null)} />
 
       <Sheet open={!!flower} onClose={() => setFlowerId(null)} title="">
         {flower && (
