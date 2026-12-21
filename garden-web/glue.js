@@ -15,8 +15,8 @@ function render() {
   const flown = S.fam.filter((m) => stageOf(m) === 'flown' || (m === focus() && stg === 'flown'));
   const free = flown.map((m, i) => `<div class="free" data-bfly="${S.fam.indexOf(m)}" style="pointer-events:auto;left:0%;animation-delay:-${i * 5}s;animation-duration:${16 + i * 3}s${i % 2 ? ';animation-direction:reverse' : ''}">${butterfly(m.wing, false, true)}</div>`).join('');
   const fly = stg === 'flown' ? ''
-    : rest ? `<div class="fly" id="fly" data-bfly="${S.fam.length - 1}" style="pointer-events:auto;width:74px;height:74px">${gMascot(stg, true)}<svg viewBox="0 0 30 30" style="position:absolute;right:-14px;top:-18px;width:30px;height:30px"><text x="4" y="22" font-size="16" font-weight="700" fill="#6d5a86" class="zz" font-family="sans-serif">z</text></svg></div>`
-    : `<div class="fly ${w !== 'sun' ? 'slow' : ''}" id="fly" data-bfly="${S.fam.length - 1}" style="pointer-events:auto">${gMascot(stg, false, w === 'sun' && !night() && stg !== 'butterfly')}${(w !== 'sun' && !night() && stg !== 'chrysalis') ? '<svg viewBox="0 0 20 20" style="position:absolute;right:-4px;bottom:6px;width:16px;height:16px"><path d="M10 2 Q16 11 10 17 Q4 11 10 2Z" fill="#8fc7ff"/></svg>' : ''}</div>`;
+    : rest ? `<div class="fly" id="fly" data-bfly="${S.fam.length - 1}" style="pointer-events:auto;width:74px;height:74px">${stg === 'butterfly' ? perchHTML(true) : gMascot(stg, true)}<svg viewBox="0 0 30 30" style="position:absolute;right:-14px;top:-18px;width:30px;height:30px"><text x="4" y="22" font-size="16" font-weight="700" fill="#6d5a86" class="zz" font-family="sans-serif">z</text></svg></div>`
+    : `<div class="fly ${w !== 'sun' ? 'slow' : ''}" id="fly" data-bfly="${S.fam.length - 1}" style="pointer-events:auto">${stg === 'butterfly' ? perchHTML(night()) : gMascot(stg, false, w === 'sun' && !night())}${(w !== 'sun' && !night() && stg !== 'chrysalis') ? '<svg viewBox="0 0 20 20" style="position:absolute;right:-4px;bottom:6px;width:16px;height:16px"><path d="M10 2 Q16 11 10 17 Q4 11 10 2Z" fill="#8fc7ff"/></svg>' : ''}</div>`;
   const can = `<div class="can" title="Rain bank"><svg viewBox="0 0 24 24" width="18" height="18"><path d="M4 10h11v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z" fill="#8fc7ff"/><path d="M15 12l5-4" stroke="#6fa8d8" stroke-width="2.4" stroke-linecap="round"/><path d="M6 10V7a3 3 0 0 1 6 0" stroke="#6fa8d8" stroke-width="2" fill="none"/></svg>${'●'.repeat(S.rain)}${'○'.repeat(5 - S.rain)}</div>`;
   const msg = rest ? "Your garden's resting. It'll perk up when you're ready."
     : stg === 'flown' ? `${nameOf(focus())} has taken flight and is exploring your garden.`
@@ -33,6 +33,15 @@ function render() {
   } else $('root').innerHTML = gbox;
   placeMascot();
   post({ type: 'status', msg, night: night(), season: seasonNow() });
+}
+
+// The resting butterfly: side-on with wings folded, head up, clinging to a stem.
+// Once every 6 seconds it opens its wings for 1 second (Casey, 21 Dec). Still when asleep.
+function perchHTML(sleep) {
+  const w = focus().wing;
+  const side = butterflySide(w, sleep).replace('class="shk"', '').replace(/^<svg[^>]*>/, '').replace(/<\/svg>$/, '');
+  const folded = `<svg viewBox="0 0 100 100" style="overflow:visible"><g transform="rotate(-90 50 50) translate(2 -4)">${side}</g></svg>`;
+  return `<div class="perch${sleep ? '' : ' open6'}"><div class="ps">${folded}</div><div class="po">${butterflyOpen(w, sleep)}</div></div>`;
 }
 
 // Where the focus caterpillar / chrysalis / butterfly sits (Casey's rules, 21 Dec):
@@ -53,7 +62,21 @@ function placeMascot() {
     set(x + r * 0.75, cy + r * 0.45);
     return;
   }
-  if (stg === 'butterfly') { placeFly(); return; }
+  if (stg === 'butterfly') {
+    // Cling head-up to the stem of the tallest flower (the stem sits at 3/4 across the drawing).
+    const fl = S.flowers.filter((f) => pro() || !isMemory(f)).slice(-40);
+    el.style.transition = 'none';
+    if (!fl.length) { set(GW > 390 ? GW * 0.55 : 250, 330); return; }
+    // Tallest flower that isn't squeezed against the edge of the garden.
+    let bi = -1; fl.forEach((f, i) => { const x0 = flowerPos(i)[0]; if (x0 > 70 && x0 < GW - 30 && (bi < 0 || f.s > fl[bi].s)) bi = i; });
+    if (bi < 0) bi = 0;
+    const [x, y] = flowerPos(bi), h = H(fl[bi].s);
+    const size = 58;
+    el.style.width = el.style.height = size + 'px';
+    el.style.margin = `${-size / 2}px 0 0 ${-size * 0.75}px`;
+    set(x, y - h * 0.5);
+    return;
+  }
   // Caterpillar: on the ground, always.
   el.classList.add('cat');
   let [cx, cy] = S._cat || [200, 372];

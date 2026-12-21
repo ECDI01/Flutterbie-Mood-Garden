@@ -11,6 +11,11 @@ ${css}
 .garden{width:100%;margin:0;border-radius:0}
 .flw{cursor:pointer}
 .chrys .bob{animation:none}
+.perch{position:relative;width:100%;height:100%}.perch>div{position:absolute;inset:0}.perch svg{width:100%;height:100%}
+.perch .po{opacity:0}.po .wl,.po .wr{animation:none}
+.open6 .ps{animation:ps6 6s infinite}.open6 .po{animation:po6 6s infinite}
+@keyframes po6{0%,82%,100%{opacity:0}84%,98%{opacity:1}}
+@keyframes ps6{0%,82%,100%{opacity:1}84%,98%{opacity:0}}
 .chrys svg{width:100%;height:100%}
 .dew{position:absolute;width:20px;height:20px;transform:translate(-50%,-50%);animation:tw 2.6s ease-in-out infinite;pointer-events:none;filter:drop-shadow(0 0 3px rgba(160,210,255,.9));z-index:2}
 @keyframes tw{0%,100%{opacity:.15;transform:translate(-50%,-50%) scale(.55)}50%{opacity:1;transform:translate(-50%,-50%) scale(1)}}
