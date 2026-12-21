@@ -6,6 +6,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { ScrollView } from 'react-native';
 import { Chip } from '../../components/Chip';
+import { RitualsCard } from '../../components/Rituals';
 import { ButterflySheet } from '../../components/ButterflySheet';
 import { CritterIcon, PalDetail, PalManager } from '../../components/PalSheets';
 import { List } from '../../components/ListRow';
@@ -118,6 +119,23 @@ export default function Garden() {
           </View>
           <T style={{ color: C.soft, fontSize: 13, textAlign: 'center' }}>One tap logs it. Add more detail with the + button.</T>
         </Card>
+
+        <RitualsCard />
+
+        <Pressable onPress={() => router.push('/calm')} accessibilityRole="button">
+          <Card style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+            <View style={{ width: 40, height: 40, borderRadius: 20, backgroundColor: accent.accs, alignItems: 'center', justifyContent: 'center' }}>
+              <T weight="heavy" style={{ color: accent.acc2, fontSize: 20 }}>
+                ◎
+              </T>
+            </View>
+            <View style={{ flex: 1 }}>
+              <T weight="bold">Breathe & relax</T>
+              <T style={{ color: C.soft, fontSize: 14 }}>A calm breath or a short meditation</T>
+            </View>
+            <T style={{ color: C.soft, fontSize: 22 }}>›</T>
+          </Card>
+        </Pressable>
 
         <Button label="Plant a gratitude" onPress={() => router.push('/gratitude')} />
 

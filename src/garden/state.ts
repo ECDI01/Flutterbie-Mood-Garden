@@ -18,6 +18,7 @@ export function gardenState(s: AppState, pro: boolean, days: number) {
     },
     flowers: s.flowers.map((f) => ({ id: f.id, cat: f.cat, t: f.text, d: daysBetween(t, f.date), s: f.s, p: f.p })),
     fam: s.fam,
+    rits: (s.rits || []).map((r) => ({ id: r.id, log: r.log.map((d) => daysBetween(t, d)) })),
     friends: pro ? s.friends.map((f, k) => ({ id: f.id, name: f.name, log: f.log.map((d) => daysBetween(t, d)), a: daysBetween(t, f.added), k })) : [],
     acts: pro ? s.acts.map((f) => ({ id: f.id, name: f.name, log: f.log.map((d) => daysBetween(t, d)), a: daysBetween(t, f.added) })) : [],
   };

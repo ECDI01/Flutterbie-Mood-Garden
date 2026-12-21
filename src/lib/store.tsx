@@ -30,6 +30,8 @@ export type CheckIn = {
 };
 export type JournalEntry = { id: string; date: string; at: string; when: When; mood: number | null; title: string; text: string };
 export type Tag = { k: string; n: string };
+export type Ritual = { id: string; k?: string; name: string; log: string[] }; // log = dates done
+export type CalmEntry = { date: string; k: string; min: number; b: number; a: number }; // b/a = feeling before/after, 1–5 (0 = not rated)
 export type Celebration = '' | 'chrysalis' | 'butterfly' | 'flown' | 'newgen';
 export type Flower = { id: string; cat: string; text: string; date: string; s: number; p: number }; // s = size now, p = peak size
 
@@ -60,6 +62,10 @@ export type AppState = {
   lockType: '' | 'pin' | 'pw'; // the code itself is hashed in secure storage
   bkLast: string; // ISO time of the last backup saved (Pro)
   bkPw: boolean; // a backup password is set (kept in secure storage)
+  rits: Ritual[]; // little rituals (free up to 3)
+  calmLog: CalmEntry[];
+  voice: 'f' | 'm'; // meditation voice
+  calmMin: number; // chosen length in minutes
   firstOpened: string;
 };
 
@@ -130,6 +136,10 @@ const fresh = (): AppState => ({
   lockType: '',
   bkLast: '',
   bkPw: false,
+  rits: [],
+  calmLog: [],
+  voice: 'f',
+  calmMin: 1,
   firstOpened: today(),
 });
 
@@ -149,8 +159,11 @@ type Ctx = {
   celebrate: Celebration;
   setCelebrate: (c: Celebration) => void;
   addTestDays: (n: number) => void;
-  pendingSheet: '' | 'low';
-  setPendingSheet: (v: '' | 'low') => void;
+  pendingSheet: '' | 'low' | 'pattern';
+  setPendingSheet: (v: '' | 'low' | 'pattern') => void;
+  tickRitual: (id: string) => void;
+  logCalm: (e: Omit<CalmEntry, 'date'>) => void;
+  rateCalm: (a: number) => void;
   startFresh: () => Promise<void>;
   replaceAll: (data: Partial<AppState>) => void;
 };
@@ -183,7 +196,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   }, [s, ready]);
 
   const update = useCallback((patch: Partial<AppState>) => setS((prev) => ({ ...prev, ...patch })), []);
-  const [pendingSheet, setPendingSheet] = useState<'' | 'low'>('');
+  const [pendingSheet, setPendingSheet] = useState<'' | 'low' | 'pattern'>('');
   const [celebrate, setCelebrate] = useState<Celebration>('');
   const addTestDays = useCallback(
     (n: number) => {
@@ -216,10 +229,27 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       }));
       if (showSupport) setPendingSheet('low');
       else if (next?.kind) setCelebrate(next.kind);
+      else setPendingSheet('pattern');
       return { low, showSupport };
     },
     [s],
   );
+
+  // Tap a ritual to mark it done today (tap again to undo). Nothing ever wilts.
+  const tickRitual = useCallback((id: string) => {
+    const d = today();
+    setS((prev) => ({ ...prev, rits: prev.rits.map((r) => (r.id !== id ? r : r.log.includes(d) ? { ...r, log: r.log.filter((x) => x !== d) } : { ...r, log: [...r.log, d] })) }));
+  }, []);
+  // A finished breathing exercise or meditation; also ticks the "Three slow breaths" ritual.
+  const logCalm = useCallback((e: Omit<CalmEntry, 'date'>) => {
+    const d = today();
+    setS((prev) => ({
+      ...prev,
+      calmLog: [...prev.calmLog, { ...e, date: d }],
+      rits: prev.rits.map((r) => (r.k === 'breathe' && !r.log.includes(d) ? { ...r, log: [...r.log, d] } : r)),
+    }));
+  }, []);
+  const rateCalm = useCallback((a: number) => setS((prev) => (prev.calmLog.length ? { ...prev, calmLog: prev.calmLog.map((x, i, arr) => (i === arr.length - 1 ? { ...x, a } : x)) } : prev)), []);
 
   const saveJournal = useCallback((j: Omit<JournalEntry, 'id' | 'at' | 'date'>) => {
     setS((prev) => ({ ...prev, journal: [...prev.journal, { ...j, id: newId(), at: new Date().toISOString(), date: today() }] }));
@@ -273,8 +303,8 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   }, [s.theme, pro]);
 
   const value = useMemo(
-    () => ({ ready, s, pro, accent, update, saveCheckIn, saveJournal, deleteJournal, deleteCheckIn, plantGratitude, testQuietDay, days, celebrate, setCelebrate, addTestDays, pendingSheet, setPendingSheet, startFresh, replaceAll }),
-    [ready, s, pro, accent, update, saveCheckIn, saveJournal, deleteJournal, deleteCheckIn, plantGratitude, testQuietDay, days, celebrate, addTestDays, pendingSheet, startFresh, replaceAll],
+    () => ({ ready, s, pro, accent, update, saveCheckIn, saveJournal, deleteJournal, deleteCheckIn, plantGratitude, testQuietDay, days, celebrate, setCelebrate, addTestDays, pendingSheet, setPendingSheet, startFresh, replaceAll, tickRitual, logCalm, rateCalm }),
+    [ready, s, pro, accent, update, saveCheckIn, saveJournal, deleteJournal, deleteCheckIn, plantGratitude, testQuietDay, days, celebrate, addTestDays, pendingSheet, startFresh, replaceAll, tickRitual, logCalm, rateCalm],
   );
   return <StoreContext.Provider value={value}>{children}</StoreContext.Provider>;
 }

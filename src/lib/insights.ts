@@ -14,8 +14,10 @@ export function dayRecords(s: AppState): Day[] {
     c.tags.forEach((t) => d.tags.add(t));
   }
   const gratDays = new Set(s.flowers.map((f) => f.date));
+  // Rituals done that day count like tags, as 'r:<id>'.
+  const ritsOn = (date: string) => (s.rits || []).filter((r) => r.log.includes(date)).map((r) => 'r:' + r.id);
   return Object.entries(by)
-    .map(([date, d]) => ({ date, m: d.sum / d.n, tags: [...d.tags], grat: gratDays.has(date) }))
+    .map(([date, d]) => ({ date, m: d.sum / d.n, tags: [...d.tags, ...ritsOn(date)], grat: gratDays.has(date) }))
     .sort((a, b) => (a.date < b.date ? -1 : 1));
 }
 
@@ -26,12 +28,15 @@ export const moodIndex = (m: number) => Math.max(0, Math.min(4, Math.round(m) - 
 export type Factor = { k: string; lab: string; ph: string; n: number; a: number; b: number; diff: number };
 // Needs at least 3 days with and 3 days without a thing before saying anything about it.
 export function factors(s: AppState, days: Day[]): Factor[] {
-  const tagList = [...TAGS, ...s.customTags];
+  const tagList = [
+    ...[...TAGS, ...s.customTags].map((t) => ({ ...t, ph: `days with ${t.n.toLowerCase()}` })),
+    ...(s.rits || []).map((r) => ({ k: 'r:' + r.id, n: r.name, ph: `days you ${r.name.charAt(0).toLowerCase()}${r.name.slice(1)}` })),
+  ];
   return tagList
     .map((t) => {
       const w = days.filter((d) => d.tags.includes(t.k));
       const wo = days.filter((d) => !d.tags.includes(t.k));
-      return { k: t.k, lab: t.n, ph: `days with ${t.n.toLowerCase()}`, n: w.length, a: avg(w), b: avg(wo), diff: avg(w) - avg(wo), wo: wo.length };
+      return { k: t.k, lab: t.n, ph: t.ph, n: w.length, a: avg(w), b: avg(wo), diff: avg(w) - avg(wo), wo: wo.length };
     })
     .filter((f) => f.n >= 3 && f.wo >= 3)
     .sort((x, y) => y.diff - x.diff);

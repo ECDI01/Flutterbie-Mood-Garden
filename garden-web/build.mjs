@@ -10,6 +10,8 @@ html,body{margin:0;padding:0;background:transparent;overflow:hidden;-webkit-tap-
 ${css}
 .garden{width:100%;margin:0;border-radius:0}
 .flw{cursor:pointer}
+.dew{position:absolute;width:20px;height:20px;transform:translate(-50%,-50%);animation:tw 2.6s ease-in-out infinite;pointer-events:none;filter:drop-shadow(0 0 3px rgba(160,210,255,.9));z-index:2}
+@keyframes tw{0%,100%{opacity:.15;transform:translate(-50%,-50%) scale(.55)}50%{opacity:1;transform:translate(-50%,-50%) scale(1)}}
 </style></head><body><div id="root"></div><script>
 ${fs.readFileSync(here('preview-garden.js'), 'utf8')}
 ${fs.readFileSync(here('glue.js'), 'utf8')}
