@@ -28,3 +28,32 @@ export const LIFE = { chrysalis: 10, butterfly: 20, flight: 30 };
 export type Stage = 'caterpillar' | 'chrysalis' | 'butterfly' | 'flown';
 export const stageFor = (checkInDays: number): Stage =>
   checkInDays >= LIFE.flight ? 'flown' : checkInDays >= LIFE.butterfly ? 'butterfly' : checkInDays >= LIFE.chrysalis ? 'chrysalis' : 'caterpillar';
+
+export const WHEEL = [
+  { n: 'Joyful', c: '#ffd86b', s: ['Excited', 'Proud', 'Playful', 'Content'] },
+  { n: 'Calm', c: '#a8e0c0', s: ['Peaceful', 'Relaxed', 'Grateful', 'Safe'] },
+  { n: 'Tired', c: '#cdbfe8', s: ['Drained', 'Sleepy', 'Flat', 'Overloaded'] },
+  { n: 'Sad', c: '#9fcbe0', s: ['Lonely', 'Disappointed', 'Hurt', 'Homesick'] },
+  { n: 'Anxious', c: '#f7c59f', s: ['Worried', 'Nervous', 'Overwhelmed', 'Unsettled'] },
+  { n: 'Frustrated', c: '#f6a8b8', s: ['Annoyed', 'Stuck', 'Irritated', 'Impatient'] },
+];
+
+export const TAGS = [
+  { k: 'sleep', n: 'Good sleep' },
+  { k: 'exercise', n: 'Exercise' },
+  { k: 'work', n: 'Work' },
+  { k: 'friends', n: 'Friends' },
+  { k: 'weather', n: 'Sunshine' },
+  { k: 'caffeine', n: 'Caffeine' },
+  { k: 'outside', n: 'Time outside' },
+  { k: 'family', n: 'Family' },
+];
+
+export const PROMPTS = [
+  'What made you smile today, even a little?',
+  'Who would you like to thank this week?',
+  'What is something small that went right?',
+  'What did your body need today?',
+  'Describe a moment you would like to keep.',
+  'What is one thing you are looking forward to?',
+];

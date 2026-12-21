@@ -33,7 +33,8 @@
           "imageWidth": 180,
           "backgroundColor": "#FBFDF9"
         }
-      ]
+      ],
+      "expo-image"
     ],
     "experiments": {
       "typedRoutes": false
