@@ -16,7 +16,11 @@
       "versionCode": 1,
       "allowBackup": false,
       "predictiveBackGestureEnabled": false,
-      "icon": "./assets/icons/icon-petal.png"
+      "icon": "./assets/icons/icon-petal-white.png",
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/icons/adaptive-petal.png",
+        "backgroundColor": "#FFFFFF"
+      }
     },
     "plugins": [
       "expo-router",
@@ -70,6 +74,41 @@
         {
           "icon": "./assets/icons/notification.png",
           "color": "#e9799d"
+        }
+      ],
+      [
+        "react-native-android-widget",
+        {
+          "fonts": [
+            "./assets/widgets/Figtree_700Bold.ttf",
+            "./assets/widgets/Figtree_500Medium.ttf"
+          ],
+          "widgets": [
+            {
+              "name": "CheckIn",
+              "label": "Flutterbie check-in",
+              "description": "Flutterbie asks how you are. Tap to check in.",
+              "minWidth": "110dp",
+              "minHeight": "110dp",
+              "targetCellWidth": 2,
+              "targetCellHeight": 2,
+              "previewImage": "./assets/widgets/checkin-preview.png",
+              "resizeMode": "horizontal|vertical",
+              "updatePeriodMillis": 1800000
+            },
+            {
+              "name": "Week",
+              "label": "Flutterbie week",
+              "description": "Your week in moods and how your butterfly is growing (Pro).",
+              "minWidth": "250dp",
+              "minHeight": "110dp",
+              "targetCellWidth": 4,
+              "targetCellHeight": 2,
+              "previewImage": "./assets/widgets/week-preview.png",
+              "resizeMode": "horizontal|vertical",
+              "updatePeriodMillis": 1800000
+            }
+          ]
         }
       ]
     ],

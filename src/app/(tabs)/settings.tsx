@@ -14,6 +14,8 @@ import { CountryList, ScalePicker } from '../../components/Pickers';
 import { Button, Card, T } from '../../components/ui';
 import { Chip } from '../../components/Chip';
 import { LockSheet } from '../../components/LockSheet';
+import { BackupSheet } from '../../components/BackupSheet';
+import { exportData } from '../../lib/backup';
 import { clearLock } from '../../lib/lock';
 import { timeLabel } from '../../lib/reminders';
 import { useStore } from '../../lib/store';
@@ -21,7 +23,7 @@ import { C, THEMES } from '../../lib/theme';
 
 export default function Settings() {
   const { s, pro, days, accent, update, startFresh, testQuietDay, addTestDays } = useStore();
-  const [sheet, setSheet] = useState<'' | 'country' | 'scale' | 'time' | 'lock'>('');
+  const [sheet, setSheet] = useState<'' | 'country' | 'scale' | 'time' | 'lock' | 'backup'>('');
   const c = countryOf(s.country);
   return (
     <Screen title="Settings">
@@ -68,6 +70,9 @@ export default function Settings() {
       <Sheet open={sheet === 'scale'} onClose={() => setSheet('')} title="Mood scale">
         <ScalePicker value={s.scale} onPick={(k) => { update({ scale: k }); setSheet(''); }} />
       </Sheet>
+      <List>
+        <ListRow title={pro ? 'Flutterbie Pro is on' : 'Flutterbie Pro'} sub={pro ? 'Thank you for growing with us' : 'See what lifts you, and more magic for your garden'} onPress={() => router.push('/paywall')} last />
+      </List>
       <Card style={{ gap: 10 }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
           <View style={{ flex: 1, paddingRight: 12 }}>
@@ -151,6 +156,23 @@ export default function Settings() {
           })}
         </View>
       </Card>
+
+      <List>
+        <ListRow
+          title="Backup & restore"
+          sub={pro ? (s.bkLast ? `Last backup ${new Date(s.bkLast).toLocaleDateString('en-AU', { day: 'numeric', month: 'short' })}` : 'No backup yet') : 'Keep your garden safe if you change phones'}
+          onPress={() => setSheet('backup')}
+          right={
+            pro ? undefined : (
+              <T weight="bold" style={{ color: accent.acc2, fontSize: 13 }}>
+                🔒 Pro
+              </T>
+            )
+          }
+        />
+        <ListRow title="Export my data" sub="A readable copy of everything you've written" onPress={() => exportData(s).catch(() => toast("Sorry, that didn't work just now"))} last />
+      </List>
+      <BackupSheet open={sheet === 'backup'} onClose={() => setSheet('')} />
 
       <Card style={{ gap: 6 }}>
         <T weight="bold">Your privacy</T>

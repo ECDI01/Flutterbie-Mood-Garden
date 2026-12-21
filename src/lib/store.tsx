@@ -7,6 +7,8 @@ import { FIRST, focus, grow, Member, stageOf } from './lifecycle';
 import { Stage } from './data';
 import type { Pal } from './critters';
 
+import { refreshWidgets } from '../widgets/refresh';
+
 const KEY = 'flutterbie.state.v1';
 
 export type MoodScale = 'faces' | 'colours' | 'emoji';
@@ -56,6 +58,8 @@ export type AppState = {
   lowRun: number; // low check-ins in a row
   reminderTime: string; // 'HH:MM', local
   lockType: '' | 'pin' | 'pw'; // the code itself is hashed in secure storage
+  bkLast: string; // ISO time of the last backup saved (Pro)
+  bkPw: boolean; // a backup password is set (kept in secure storage)
   firstOpened: string;
 };
 
@@ -124,6 +128,8 @@ const fresh = (): AppState => ({
   lowRun: 0,
   reminderTime: '20:00',
   lockType: '',
+  bkLast: '',
+  bkPw: false,
   firstOpened: today(),
 });
 
@@ -146,6 +152,7 @@ type Ctx = {
   pendingSheet: '' | 'low';
   setPendingSheet: (v: '' | 'low') => void;
   startFresh: () => Promise<void>;
+  replaceAll: (data: Partial<AppState>) => void;
 };
 
 const StoreContext = createContext<Ctx | null>(null);
@@ -172,7 +179,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   useEffect(() => {
-    if (ready) AsyncStorage.setItem(KEY, JSON.stringify(s)).catch(() => {});
+    if (ready) AsyncStorage.setItem(KEY, JSON.stringify(s)).then(() => refreshWidgets(s)).catch(() => {});
   }, [s, ready]);
 
   const update = useCallback((patch: Partial<AppState>) => setS((prev) => ({ ...prev, ...patch })), []);
@@ -253,6 +260,12 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     setS(fresh());
   }, []);
 
+  // Restoring a backup: everything comes from the file, except this phone's own lock and tester switch.
+  const replaceAll = useCallback(
+    (data: Partial<AppState>) => setS((prev) => applyQuietDays({ ...fresh(), ...data, onboarded: true, lockType: prev.lockType, proTest: prev.proTest, bkPw: prev.bkPw })),
+    [],
+  );
+
   const pro = s.proTest;
   const accent = useMemo(() => {
     const t = THEMES.find((x) => x.k === s.theme) || THEMES[0];
@@ -260,8 +273,8 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   }, [s.theme, pro]);
 
   const value = useMemo(
-    () => ({ ready, s, pro, accent, update, saveCheckIn, saveJournal, deleteJournal, deleteCheckIn, plantGratitude, testQuietDay, days, celebrate, setCelebrate, addTestDays, pendingSheet, setPendingSheet, startFresh }),
-    [ready, s, pro, accent, update, saveCheckIn, saveJournal, deleteJournal, deleteCheckIn, plantGratitude, testQuietDay, days, celebrate, addTestDays, pendingSheet, startFresh],
+    () => ({ ready, s, pro, accent, update, saveCheckIn, saveJournal, deleteJournal, deleteCheckIn, plantGratitude, testQuietDay, days, celebrate, setCelebrate, addTestDays, pendingSheet, setPendingSheet, startFresh, replaceAll }),
+    [ready, s, pro, accent, update, saveCheckIn, saveJournal, deleteJournal, deleteCheckIn, plantGratitude, testQuietDay, days, celebrate, addTestDays, pendingSheet, startFresh, replaceAll],
   );
   return <StoreContext.Provider value={value}>{children}</StoreContext.Provider>;
 }

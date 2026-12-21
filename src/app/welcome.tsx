@@ -4,6 +4,7 @@ import { Pressable, Switch, View } from 'react-native';
 import { FitScreen } from '../components/FitScreen';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { CountryList, ScalePicker } from '../components/Pickers';
+import { RestoreFlow } from '../components/BackupSheet';
 import { Sheet } from '../components/Sheet';
 import { Art, Bob, Button, Card, T } from '../components/ui';
 import { caterpillarSvg, miniFlowerSvg } from '../lib/art';
@@ -125,9 +126,15 @@ export default function Onboarding() {
       </View>
       <Sheet open={moving} onClose={() => setMoving(false)} title="Welcome back">
         <T style={{ color: C.soft, lineHeight: 22 }}>
-          Restoring your Pro and your garden from a backup will arrive in a later tester version. For now, tap "Let's begin" to start a fresh garden.
+          Choose the Flutterbie backup file you saved on your old phone (for example in Google Drive) to bring your garden here. Restoring Pro from Google Play arrives with the launch version.
         </T>
-        <Button label="Okay" onPress={() => setMoving(false)} />
+        <RestoreFlow
+          onDone={() => {
+            setMoving(false);
+            router.replace('/garden');
+          }}
+        />
+        <Button kind="soft" label="Not now" onPress={() => setMoving(false)} />
       </Sheet>
     </SafeAreaView>
   );

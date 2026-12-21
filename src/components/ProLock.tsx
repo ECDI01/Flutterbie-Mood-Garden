@@ -1,4 +1,5 @@
-import { View } from 'react-native';
+import { router } from 'expo-router';
+import { Pressable, View } from 'react-native';
 import { useStore } from '../lib/store';
 import { C } from '../lib/theme';
 import { Card, T } from './ui';
@@ -18,6 +19,11 @@ export function ProLock({ title, blurb, children }: { title: string; blurb: stri
         </T>
       </View>
       <T style={{ color: C.ink, fontSize: 14, lineHeight: 20 }}>{blurb}</T>
+      <Pressable onPress={() => router.push('/paywall')} accessibilityRole="button" style={{ alignSelf: 'flex-start', marginTop: 4, backgroundColor: accent.acc, borderRadius: 999, paddingHorizontal: 14, paddingVertical: 7 }}>
+        <T weight="bold" style={{ color: '#fff', fontSize: 14 }}>
+          See Pro
+        </T>
+      </Pressable>
     </Card>
   );
 }
