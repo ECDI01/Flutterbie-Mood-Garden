@@ -75,7 +75,7 @@ export default function Seed() {
             <T weight="semibold" style={{ fontSize: 12, color: '#8a7a8a', textAlign: 'center' }}>
               Grown in
             </T>
-            <T weight="heavy" style={{ fontSize: 13, color: '#8a7a8a', textAlign: 'center' }}>
+            <T weight="heavy" numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.6} style={{ fontSize: 13, color: '#8a7a8a', textAlign: 'center' }}>
               Flutterbie: Mood Garden
             </T>
           </View>
