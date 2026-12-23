@@ -69,7 +69,7 @@ function Trend({ byDate }: { byDate: Record<string, number> }) {
   }
   return (
     <Card style={{ gap: 10 }}>
-      <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, justifyContent: 'space-between', alignItems: 'center' }}>
         <T weight="bold" style={{ fontSize: 18 }}>
           Mood over time
         </T>
@@ -184,7 +184,7 @@ export default function Insights() {
           {sleep != null && (
             <View>
               <T weight="bold">Sleep and mood</T>
-              <T style={{ color: C.soft, fontSize: 14 }}>After a night without good sleep, your next day was low {sleep}% of the time.</T>
+              <T style={{ color: C.soft, fontSize: 14 }}>{sleep > 0 ? `After a night without good sleep, your next day was low ${sleep}% of the time.` : 'Even after a night without good sleep, your next day has never been low so far. Lovely.'}</T>
             </View>
           )}
         </Card>

@@ -8,7 +8,9 @@ export const monthName = (key: string, style: 'long' | 'short' = 'long') => {
   const [y, m] = key.split('-').map(Number);
   return new Date(y, m - 1, 1).toLocaleDateString('en-AU', { month: style });
 };
-const tagName = (s: AppState, k: string) => [...TAGS, ...s.customTags].find((t) => t.k === k)?.n ?? k;
+// Tags and little rituals (stored as 'r:<id>') both show by their friendly name.
+const tagName = (s: AppState, k: string) =>
+  k.startsWith('r:') ? (s.rits || []).find((r) => 'r:' + r.id === k)?.name ?? 'A little ritual' : [...TAGS, ...s.customTags].find((t) => t.k === k)?.n ?? k;
 const mean = (a: number[]) => (a.length ? a.reduce((x, y) => x + y, 0) / a.length : 0);
 
 export type Recap = {

@@ -16,7 +16,8 @@ export function PinDots({ n }: { n: number }) {
 }
 
 // A calm number pad. Calls onDone once four digits are in.
-export function PinPad({ value, onChange, onDone }: { value: string; onChange: (v: string) => void; onDone: (v: string) => void }) {
+export function PinPad({ value, onChange, onDone, onSupport }: { value: string; onChange: (v: string) => void; onDone: (v: string) => void; onSupport?: () => void }) {
+  const { accent } = useStore();
   const press = (k: string) => {
     tap();
     const v = k === 'del' ? value.slice(0, -1) : (value + k).slice(0, 4);
@@ -36,6 +37,19 @@ export function PinPad({ value, onChange, onDone }: { value: string; onChange: (
           >
             <T weight="bold" style={{ fontSize: k === 'del' ? 18 : 24 }}>
               {k === 'del' ? '⌫' : k}
+            </T>
+          </Pressable>
+        ) : onSupport ? (
+          // The spare key opens free support services (Casey, 23 Dec). It never unlocks the app.
+          <Pressable
+            key={i}
+            onPress={onSupport}
+            accessibilityRole="button"
+            accessibilityLabel="Need support?"
+            style={({ pressed }) => ({ width: 72, height: 60, borderRadius: 16, backgroundColor: pressed ? accent.acc2 : accent.accs, alignItems: 'center', justifyContent: 'center' })}
+          >
+            <T weight="bold" maxFontSizeMultiplier={1.2} style={{ fontSize: 13, color: accent.acc2 }}>
+              Support
             </T>
           </Pressable>
         ) : (

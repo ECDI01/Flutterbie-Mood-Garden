@@ -4,7 +4,7 @@ import { Pressable, ScrollView, ScrollViewInstance, Share, View } from 'react-na
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { MoodIcon } from '../components/MoodIcon';
 import { ProLock } from '../components/ProLock';
-import { Art, T } from '../components/ui';
+import { Art, FontCap, PaleInk, T } from '../components/ui';
 import { FlowerKind, miniFlowerSvg } from '../lib/art';
 import { catOf, TAGS } from '../lib/data';
 import { dayRecords, moodIndex } from '../lib/insights';
@@ -81,11 +81,11 @@ export default function RecapScreen() {
         {r.top.length ? (
           r.top.map((t, i) => (
             <View key={t.n} style={{ marginVertical: 10, gap: 6 }}>
-              <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
-                <T weight="heavy" style={{ fontSize: 19 }}>
+              <View style={{ flexDirection: 'row', justifyContent: 'space-between', gap: 10 }}>
+                <T weight="heavy" style={{ fontSize: 19, flex: 1 }}>
                   {i + 1}. {t.n}
                 </T>
-                <T weight="heavy" style={{ fontSize: 19 }}>
+                <T weight="heavy" style={{ fontSize: 19, flexShrink: 0 }}>
                   {t.v} {t.v === 1 ? 'day' : 'days'}
                 </T>
               </View>
@@ -180,7 +180,9 @@ export default function RecapScreen() {
               >
                 {slides.map((sl, i) => (
                   <View key={i} style={{ width: slideW, minHeight: 440, borderRadius: 21, padding: 24, backgroundColor: COLOURS[i], justifyContent: 'space-between', gap: 16 }}>
-                    {sl}
+                    <PaleInk>
+                      <FontCap max={1.35}>{sl}</FontCap>
+                    </PaleInk>
                   </View>
                 ))}
               </ScrollView>

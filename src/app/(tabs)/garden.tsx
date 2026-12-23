@@ -1,7 +1,7 @@
 import { router } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useCallback, useMemo, useState } from 'react';
-import { Modal, Pressable, View } from 'react-native';
+import { Modal, Pressable, useWindowDimensions, View } from 'react-native';
 import * as ScreenOrientation from 'expo-screen-orientation';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -50,6 +50,8 @@ export default function Garden() {
   const mood = todays.length ? todays[todays.length - 1].mood : null;
   const slot = slotNow();
   const [hdrH, setHdrH] = useState(64);
+  const { width: winW } = useWindowDimensions();
+  const [pastSky, setPastSky] = useState(false); // scrolled below the garden: give the status bar a plain backing
   const greet = slot === 'evening' ? 'Good evening' : slot === 'afternoon' ? 'Good afternoon' : 'Good morning';
 
   const [skyDark, setSkyDark] = useState(false);
@@ -87,8 +89,14 @@ export default function Garden() {
 
   return (
     <SafeAreaView edges={[]} style={{ flex: 1, backgroundColor: C.bg }}>
-      <StatusBar style={skyDark || s.dark ? 'light' : 'dark'} />
-      <ScrollView contentContainerStyle={{ paddingBottom: 96 }}>
+      <StatusBar style={(pastSky ? s.dark : skyDark || s.dark) ? 'light' : 'dark'} />
+      <ScrollView
+        contentContainerStyle={{ paddingBottom: 96 }}
+        scrollEventThrottle={32}
+        onScroll={(e) => {
+          const past = e.nativeEvent.contentOffset.y > (winW * 420) / 390 + insets.top + Math.max(74, hdrH + 4) - insets.top - 8;
+          if (past !== pastSky) setPastSky(past);
+        }}>
         {/* The garden fills the top of the screen; the day, date and greeting sit in its sky. */}
         <View>
           <GardenView state={state} onMessage={onMessage} hero extraTop={insets.top + Math.max(74, hdrH + 4)} />
@@ -175,7 +183,7 @@ export default function Garden() {
             ['sun', 'Pressed flower album', '/album', !pro],
           ] as const).map(([f, lab, href, lock]) => (
             <Pressable key={href} onPress={() => (lock ? router.push('/paywall') : router.push(href))} accessibilityRole="button" style={{ flex: 1 }}>
-              <Card style={{ gap: 4, flex: 1 }}>
+              <Card style={{ gap: 4, flexGrow: 1 }}>
                 <Art xml={miniFlowerSvg(f)} width={36} height={36} />
                 <T weight="heavy">{lab}</T>
                 {lock && (
@@ -245,6 +253,7 @@ export default function Garden() {
         </Card>
         </View>
       </ScrollView>
+      {pastSky && <View pointerEvents="none" style={{ position: 'absolute', top: 0, left: 0, right: 0, height: insets.top, backgroundColor: C.bg }} />}
 
       <Modal visible={full} animationType="fade" statusBarTranslucent navigationBarTranslucent supportedOrientations={['portrait', 'landscape']} onRequestClose={exitFull}>
         <GardenView fill state={fullState} onMessage={onMessage} />

@@ -5,7 +5,8 @@ import { ColourPicker } from '../../components/ColourPicker';
 import { List } from '../../components/ListRow';
 import { NameSheet } from '../../components/NameSheet';
 import { Screen } from '../../components/Screen';
-import { Art, Bob, Button, Card, T } from '../../components/ui';
+import { MascotMotion } from '../../components/MascotMotion';
+import { Art, Button, Card, T } from '../../components/ui';
 import { LIFE, Stage } from '../../lib/data';
 import { ageOf, focus, mascotSvg, nameOf, STAGE_N, stageOf } from '../../lib/lifecycle';
 import { useStore } from '../../lib/store';
@@ -37,9 +38,7 @@ export default function Flutterbie() {
   return (
     <Screen title={N}>
       <Card style={{ alignItems: 'center', gap: 6 }}>
-        <Bob size={170}>
-          <Art xml={mascotSvg(st, m)} width={170} height={st === 'caterpillar' ? 113 : 150} />
-        </Bob>
+        <MascotMotion stage={st} m={m} width={170} height={st === 'caterpillar' ? 113 : 150} />
         <T weight="bold" style={{ fontSize: 19 }}>
           {STAGE_N[st]}
         </T>
@@ -60,7 +59,7 @@ export default function Flutterbie() {
       <List>
         {STAGES.map(([k, n, d], idx) => (
           <View key={k} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, padding: 12, borderBottomWidth: idx < 3 ? 1 : 0, borderBottomColor: C.border }}>
-            <Art xml={mascotSvg(k, m, { flying: k === 'flown' })} width={56} height={48} />
+            <MascotMotion stage={k} m={m} width={56} height={48} />
             <View style={{ flex: 1 }}>
               <T weight="semibold">{n}</T>
               <T style={{ color: C.soft, fontSize: 13 }}>{d}</T>
@@ -78,7 +77,7 @@ export default function Flutterbie() {
           const fs = stageOf(f, days);
           return (
             <View key={i} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, padding: 12, borderBottomWidth: i < s.fam.length - 1 ? 1 : 0, borderBottomColor: C.border }}>
-              <Art xml={mascotSvg(fs, f)} width={56} height={48} />
+              <MascotMotion stage={fs} m={f} width={56} height={48} />
               <View style={{ flex: 1 }}>
                 <T weight="semibold">{nameOf(f)}</T>
                 <T style={{ color: C.soft, fontSize: 13 }}>

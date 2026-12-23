@@ -10,9 +10,16 @@ export function PaleInk({ children }: { children: React.ReactNode }) {
   return <InkCtx.Provider value={INK}>{children}</InkCtx.Provider>;
 }
 
+// Inside a fixed-size picture card (recap slides…) very large phone text is capped so it still fits.
+const CapCtx = React.createContext<number | undefined>(undefined);
+export function FontCap({ max, children }: { max: number; children: React.ReactNode }) {
+  return <CapCtx.Provider value={max}>{children}</CapCtx.Provider>;
+}
+
 export function T({ style, weight = 'regular', ...p }: TextProps & { weight?: keyof typeof F }) {
   const ink = React.useContext(InkCtx);
-  return <Text {...p} style={[{ fontFamily: F[weight], color: ink ?? C.ink, fontSize: 16 }, style]} />;
+  const cap = React.useContext(CapCtx);
+  return <Text maxFontSizeMultiplier={cap} {...p} style={[{ fontFamily: F[weight], color: ink ?? C.ink, fontSize: 16 }, style]} />;
 }
 
 export function Card({ style, ...p }: ViewProps) {
