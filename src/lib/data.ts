@@ -70,6 +70,9 @@ export const CATS = [
   { k: 'pets', n: 'Pets & animals', f: 'poppy', fn: 'Poppy', pro: true },
   { k: 'kind', n: 'Kindness', f: 'forget', fn: 'Forget-me-not', pro: true },
 ] as const;
+
+/** Flower name in the plural: Daisy -> Daisies, Poppy -> Poppies, Rose -> Roses. */
+export const plural = (n: string) => (/[^aeiou]y$/i.test(n) ? n.slice(0, -1) + 'ies' : n + 's');
 export const catOf = (k: string) => CATS.find((c) => c.k === k) || CATS[0];
 
 // Names of the five standard colour sets (Free always uses the first, Buttercup).

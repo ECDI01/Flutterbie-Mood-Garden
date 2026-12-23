@@ -19,7 +19,7 @@ import { Art, Button, Card, T, PaleInk } from '../../components/ui';
 import { GardenView } from '../../garden/GardenView';
 import { gardenState, GardenMsg } from '../../garden/state';
 import { FlowerKind, miniFlowerSvg } from '../../lib/art';
-import { catOf, MOODS } from '../../lib/data';
+import { catOf, MOODS, plural } from '../../lib/data';
 import { success, toast } from '../../lib/feedback';
 import { dayKey, slotNow, useStore } from '../../lib/store';
 import { C, R } from '../../lib/theme';
@@ -241,7 +241,7 @@ export default function Garden() {
         <Card>
           {top ? (
             <T style={{ lineHeight: 22 }}>
-              Your garden's been mostly <T weight="bold">{catOf(top[0]).n.toLowerCase()}</T> flowers lately ({catOf(top[0]).fn.toLowerCase()}s).{' '}
+              Your garden's been mostly <T weight="bold">{catOf(top[0]).n.toLowerCase()}</T> flowers lately ({plural(catOf(top[0]).fn).toLowerCase()}).{' '}
               {top[0] === 'people' ? 'The people around you are clearly special.' : 'What a lovely thing to notice.'}
             </T>
           ) : (

@@ -1,11 +1,11 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { Pressable, TextInput, View } from 'react-native';
+import { Pressable, TextInput, useWindowDimensions, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Chip } from '../components/Chip';
 import { Art, Button, Card, T, PaleInk } from '../components/ui';
 import { FlowerKind, miniFlowerSvg } from '../lib/art';
-import { CATS } from '../lib/data';
+import { CATS, plural } from '../lib/data';
 import { success, toast } from '../lib/feedback';
 import { useStore } from '../lib/store';
 import { C, F, R } from '../lib/theme';
@@ -13,6 +13,9 @@ import { goPro } from '../lib/goPro';
 import { KeyboardScroll } from '../components/KeyboardScroll';
 
 export default function Gratitude() {
+  // Two flower cards across when phone text is large, so names never break mid-word (Casey, 23 Dec).
+  const { width: winW, fontScale } = useWindowDimensions();
+  const cols = winW / fontScale < 330 ? 2 : 3;
   const { s, pro, accent, plantGratitude } = useStore();
   const [text, setText] = useState('');
   const [cat, setCat] = useState('people');
@@ -59,16 +62,16 @@ export default function Gratitude() {
               <Pressable
                 key={c.k}
                 accessibilityRole="button"
-                accessibilityLabel={`${c.n}, ${c.fn}s${locked ? ', Pro' : ''}`}
+                accessibilityLabel={`${c.n}, ${plural(c.fn)}${locked ? ', Pro' : ''}`}
                 accessibilityState={{ selected: on }}
                 onPress={() => (locked ? goPro() : setCat(c.k))}
-                style={{ width: '31.5%', backgroundColor: C.card, borderRadius: 15, borderWidth: 2, borderColor: on ? accent.acc : C.border, paddingVertical: 10, paddingHorizontal: 4, alignItems: 'center' }}>
+                style={{ width: cols === 2 ? '48.5%' : '31.5%', backgroundColor: C.card, borderRadius: 15, borderWidth: 2, borderColor: on ? accent.acc : C.border, paddingVertical: 10, paddingHorizontal: 4, alignItems: 'center' }}>
                 <Art xml={miniFlowerSvg(c.f as FlowerKind)} width={52} height={52} />
-                <T weight="heavy" style={{ fontSize: 13, textAlign: 'center' }}>
+                <T weight="heavy" numberOfLines={2} adjustsFontSizeToFit minimumFontScale={0.75} style={{ fontSize: 13, textAlign: 'center' }}>
                   {c.n}
                 </T>
-                <T style={{ fontSize: 12, color: C.soft }}>
-                  {c.fn}s{locked ? ' · Pro' : ''}
+                <T numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75} style={{ fontSize: 12, color: C.soft }}>
+                  {plural(c.fn)}{locked ? ' · Pro' : ''}
                 </T>
               </Pressable>
             );

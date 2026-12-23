@@ -6,7 +6,7 @@ import { MoodIcon } from '../components/MoodIcon';
 import { ProLock } from '../components/ProLock';
 import { Art, FontCap, PaleInk, T } from '../components/ui';
 import { FlowerKind, miniFlowerSvg } from '../lib/art';
-import { catOf, TAGS } from '../lib/data';
+import { catOf, plural, TAGS } from '../lib/data';
 import { dayRecords, moodIndex } from '../lib/insights';
 import { focus, mascotSvg, stageOf } from '../lib/lifecycle';
 import { monthName, moodWord, recapFor, recapMonths } from '../lib/recap';
@@ -240,5 +240,5 @@ function growthLine(cat: string) {
     pets: 'your animals brought you joy',
     kind: 'kindness was all around',
   };
-  return `Mostly ${c.fn.toLowerCase()}s: ${why[c.k] ?? 'a lovely month'}.`;
+  return `Mostly ${plural(c.fn).toLowerCase()}: ${why[c.k] ?? 'a lovely month'}.`;
 }
