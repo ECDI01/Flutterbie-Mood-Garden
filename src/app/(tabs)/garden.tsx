@@ -88,7 +88,7 @@ export default function Garden() {
   return (
     <SafeAreaView edges={[]} style={{ flex: 1, backgroundColor: C.bg }}>
       <StatusBar style={skyDark || s.dark ? 'light' : 'dark'} />
-      <ScrollView contentContainerStyle={{ paddingBottom: 40 }}>
+      <ScrollView contentContainerStyle={{ paddingBottom: 96 }}>
         {/* The garden fills the top of the screen; the day, date and greeting sit in its sky. */}
         <View>
           <GardenView state={state} onMessage={onMessage} hero extraTop={insets.top + Math.max(74, hdrH + 4)} />

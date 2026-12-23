@@ -2,7 +2,8 @@ import { useAudioPlayer, useAudioPlayerStatus } from 'expo-audio';
 import { useKeepAwake } from 'expo-keep-awake';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Animated, Easing, View } from 'react-native';
+import { View } from 'react-native';
+import RA, { cancelAnimation, Easing, useAnimatedStyle, useSharedValue, withRepeat, withSequence, withTiming } from 'react-native-reanimated';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Chip } from '../components/Chip';
 import { Art, Bob, Button, T } from '../components/ui';
@@ -32,7 +33,10 @@ export default function CalmPlay() {
   const [paused, setPaused] = useState(false);
   const [done, setDone] = useState<null | { min: number }>(null);
   const [after, setAfter] = useState(0);
-  const scale = useRef(new Animated.Value(0.55)).current;
+  // The breathing circles run on the phone's animation thread (Reanimated), so the once-a-second
+  // timer never interrupts them: they grow and shrink in one smooth, continuous motion (Casey, 23 Dec).
+  const scale = useSharedValue(0.55);
+  const circle = useAnimatedStyle(() => ({ transform: [{ scale: scale.value }] }));
   const finished = useRef(false);
 
   // Steps: the breathing pattern repeats; meditation lines are spread over the chosen length (or the clip).
@@ -98,22 +102,21 @@ export default function CalmPlay() {
   const step = idx >= 0 ? steps[idx] : null;
   const key = `${idx}-${c.t === 'b' ? Math.floor(Math.max(0, now) / steps.reduce((a, x) => a + x[1], 0)) : 0}`;
   useEffect(() => {
-    if (!step || c.t !== 'b') return;
-    Animated.timing(scale, { toValue: step[2], duration: step[1] * 1000, easing: Easing.inOut(Easing.sin), useNativeDriver: true }).start();
-  }, [key]); // eslint-disable-line react-hooks/exhaustive-deps
+    if (!step || c.t !== 'b' || paused) return;
+    scale.value = withTiming(step[2], { duration: step[1] * 1000, easing: Easing.inOut(Easing.sin) });
+  }, [key, paused]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Meditations: the circle breathes slowly on its own.
   useEffect(() => {
     if (c.t !== 'm') return;
-    const loop = Animated.loop(
-      Animated.sequence([
-        Animated.timing(scale, { toValue: 0.95, duration: 5000, easing: Easing.inOut(Easing.sin), useNativeDriver: true }),
-        Animated.timing(scale, { toValue: 0.72, duration: 5000, easing: Easing.inOut(Easing.sin), useNativeDriver: true }),
-      ]),
-    );
-    loop.start();
-    return () => loop.stop();
+    const ease = Easing.inOut(Easing.sin);
+    scale.value = withRepeat(withSequence(withTiming(0.95, { duration: 5000, easing: ease }), withTiming(0.72, { duration: 5000, easing: ease })), -1);
+    return () => cancelAnimation(scale);
   }, [c.t, scale]);
+  // Pausing holds the circle where it is.
+  useEffect(() => {
+    if (paused) cancelAnimation(scale);
+  }, [paused, scale]);
 
   const togglePause = () => {
     if (clip) (st.playing ? player.pause() : player.play());
@@ -178,8 +181,8 @@ export default function CalmPlay() {
       </T>
       <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}>
         <View style={{ width: 260, height: 260, alignItems: 'center', justifyContent: 'center' }}>
-          <Animated.View style={{ position: 'absolute', width: 260, height: 260, borderRadius: 130, backgroundColor: accent.accs, transform: [{ scale }] }} />
-          <Animated.View style={{ position: 'absolute', width: 190, height: 190, borderRadius: 95, backgroundColor: accent.acc, opacity: 0.18, transform: [{ scale }] }} />
+          <RA.View style={[{ position: 'absolute', width: 260, height: 260, borderRadius: 130, backgroundColor: accent.accs }, circle]} />
+          <RA.View style={[{ position: 'absolute', width: 190, height: 190, borderRadius: 95, backgroundColor: accent.acc, opacity: 0.18 }, circle]} />
           <View style={{ zIndex: 2, elevation: 2 }}>
             <Art xml={butterflyOpenSvg(focus(s.fam).wing)} width={110} height={100} />
           </View>

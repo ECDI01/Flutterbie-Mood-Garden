@@ -6,7 +6,7 @@ import { KeyboardScroll } from './KeyboardScroll';
 export function Screen({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <SafeAreaView edges={['top']} style={{ flex: 1, backgroundColor: C.bg }}>
-      <KeyboardScroll contentContainerStyle={{ padding: 20, gap: 16, paddingBottom: 40 }}>
+      <KeyboardScroll contentContainerStyle={{ padding: 20, gap: 16, paddingBottom: 96 }}>
         <T weight="heavy" style={{ fontSize: 28 }}>
           {title}
         </T>
