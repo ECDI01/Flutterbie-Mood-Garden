@@ -63,7 +63,7 @@ export const CALM: Calm[] = [
     t: 'm',
     n: 'One-minute pause',
     d: 'A tiny reset you can do anywhere.',
-    pro: false,
+    pro: true, // all guided meditations are Pro (Casey, 23 Dec)
     s: [
       ['Find a comfortable way to sit or stand.', 8],
       ['Let your shoulders drop, just a little.', 8],
@@ -78,7 +78,7 @@ export const CALM: Calm[] = [
     t: 'm',
     n: '5-4-3-2-1 grounding',
     d: 'Use your senses to come back to the here and now.',
-    pro: false,
+    pro: true, // all guided meditations are Pro (Casey, 23 Dec)
     s: [
       ['Look around. Find five things you can see.', 16],
       ['Notice four things you can feel, like your clothes or the chair.', 16],

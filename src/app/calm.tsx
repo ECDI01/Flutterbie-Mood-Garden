@@ -109,13 +109,23 @@ export default function CalmScreen() {
         </T>
       </View>
       <View style={{ flex: 1 }}>
-        <T weight="bold">
+        {/* Title always on one line: the text shrinks to fit (Casey, 23 Dec). */}
+        <T weight="bold" numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.5}>
           {c.n}
-          {c.pro && !pro ? '  🔒 Pro' : ''}
         </T>
         <T style={{ color: C.soft, fontSize: 13, lineHeight: 18 }}>{c.d}</T>
       </View>
-      <T style={{ color: C.soft, fontSize: 22 }}>›</T>
+      {c.pro && !pro ? (
+        // Locked: the Pro padlock sits where the arrow would be.
+        <View style={{ alignItems: 'center', backgroundColor: accent.accs, borderRadius: 10, paddingHorizontal: 7, paddingVertical: 4 }}>
+          <T maxFontSizeMultiplier={1.3} style={{ fontSize: 14 }}>🔒</T>
+          <T weight="bold" maxFontSizeMultiplier={1.3} style={{ fontSize: 11, color: accent.acc2 }}>
+            Pro
+          </T>
+        </View>
+      ) : (
+        <T style={{ color: C.soft, fontSize: 22 }}>›</T>
+      )}
     </Pressable>
   );
   const list = (t: 'b' | 'm') => {
