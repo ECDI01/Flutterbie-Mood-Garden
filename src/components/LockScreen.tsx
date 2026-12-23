@@ -4,6 +4,7 @@ import { useReanimatedKeyboardAnimation } from 'react-native-keyboard-controller
 import { Animated, AppState, Modal, Pressable, ScrollView, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { SupportList } from './SupportList';
+import { setLockShowing } from '../lib/resume';
 import { checkLock } from '../lib/lock';
 import { focus, mascotSvg, stageOf } from '../lib/lifecycle';
 import { success } from '../lib/feedback';
@@ -35,6 +36,9 @@ export function LockScreen() {
     });
     return () => sub.remove();
   }, [s.lockType]);
+  useEffect(() => {
+    setLockShowing(locked && !!s.lockType);
+  }, [locked, s.lockType]);
   useEffect(() => {
     if (!s.lockType) setLocked(false);
   }, [s.lockType]);

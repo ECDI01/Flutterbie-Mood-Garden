@@ -1,5 +1,5 @@
 import { Tabs } from 'expo-router';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { AddSheet } from '../../components/AddSheet';
@@ -9,6 +9,7 @@ import { Celebration } from '../../components/Celebration';
 import { SvgXml } from 'react-native-svg';
 import { ICONS } from '../../components/icons';
 import { useStore } from '../../lib/store';
+import { onLongAway } from '../../lib/resume';
 import { C, F } from '../../lib/theme';
 
 const label = (n: string) => ({ color }: { color: unknown }) => (
@@ -23,6 +24,7 @@ const BAR = 60; // tab bar height above the phone's own navigation area
 export default function TabsLayout() {
   const { accent } = useStore();
   const [add, setAdd] = useState(false);
+  useEffect(() => onLongAway(() => setAdd(true)), []);
   const insets = useSafeAreaInsets();
   return (
     <>
