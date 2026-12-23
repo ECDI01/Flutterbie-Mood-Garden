@@ -7,6 +7,7 @@ import {
   useFonts,
 } from '@expo-google-fonts/figtree';
 import { Stack } from 'expo-router';
+import { KeyboardProvider } from 'react-native-keyboard-controller';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect, useRef } from 'react';
@@ -51,8 +52,10 @@ function Gate() {
 
 export default function RootLayout() {
   return (
-    <StoreProvider>
-      <Gate />
-    </StoreProvider>
+    <KeyboardProvider statusBarTranslucent navigationBarTranslucent>
+      <StoreProvider>
+        <Gate />
+      </StoreProvider>
+    </KeyboardProvider>
   );
 }

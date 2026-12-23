@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
-import { Animated, AppState, Keyboard, Modal, TextInput, View } from 'react-native';
+import RA, { useAnimatedStyle } from 'react-native-reanimated';
+import { useReanimatedKeyboardAnimation } from 'react-native-keyboard-controller';
+import { Animated, AppState, Modal, TextInput, View } from 'react-native';
 import { checkLock } from '../lib/lock';
 import { focus, mascotSvg, stageOf } from '../lib/lifecycle';
 import { success } from '../lib/feedback';
@@ -19,15 +21,8 @@ export function LockScreen() {
   const [msg, setMsg] = useState('');
   const left = useRef(0);
   const shake = useRef(new Animated.Value(0)).current;
-  const [kb, setKb] = useState(0); // keep the password box above the keyboard
-  useEffect(() => {
-    const a = Keyboard.addListener('keyboardDidShow', (e) => setKb(e.endCoordinates.height));
-    const b = Keyboard.addListener('keyboardDidHide', () => setKb(0));
-    return () => {
-      a.remove();
-      b.remove();
-    };
-  }, []);
+  const { height: kbH } = useReanimatedKeyboardAnimation(); // keep the password box above the keyboard
+  const kbPad = useAnimatedStyle(() => ({ paddingBottom: 24 + Math.max(0, -kbH.value) }));
 
   useEffect(() => {
     const sub = AppState.addEventListener('change', (st) => {
@@ -58,8 +53,8 @@ export function LockScreen() {
   };
 
   return (
-    <Modal visible animationType="fade" statusBarTranslucent onRequestClose={() => {}}>
-      <View style={{ flex: 1, backgroundColor: C.bg, alignItems: 'center', justifyContent: 'center', padding: 24, paddingBottom: 24 + kb }}>
+    <Modal visible animationType="fade" statusBarTranslucent navigationBarTranslucent onRequestClose={() => {}}>
+      <RA.View style={[{ flex: 1, backgroundColor: C.bg, alignItems: 'center', justifyContent: 'center', padding: 24 }, kbPad]}>
         <Art xml={mascotSvg(stageOf(m, days), m)} width={110} height={100} />
         <T weight="heavy" style={{ fontSize: 24, marginTop: 6 }}>
           Welcome back
@@ -87,7 +82,7 @@ export function LockScreen() {
             </View>
           )}
         </Animated.View>
-      </View>
+      </RA.View>
     </Modal>
   );
 }
