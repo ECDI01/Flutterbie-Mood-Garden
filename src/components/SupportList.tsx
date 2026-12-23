@@ -18,14 +18,27 @@ export function SupportList() {
   return (
     <>
         <T style={{ color: C.soft, lineHeight: 22 }}>You don't have to go through hard things alone. These services are free, confidential and kind.</T>
-        <Card style={{ backgroundColor: '#fff0f0', borderColor: '#f4cccc' }}>
-          <T style={{ color: '#5a2a2a' }}>
+        {/* Tapping opens the phone's dialler with the emergency number ready (Casey, 23 Dec). It doesn't dial by itself. */}
+        <Pressable
+          onPress={() => Linking.openURL(`tel:${c.emergency.split(' ')[0]}`).catch(() => {})}
+          accessibilityRole="button"
+          accessibilityLabel={`Tap to call ${c.emergency} for emergency help`}
+          style={({ pressed }) => ({ backgroundColor: pressed ? '#fbdede' : '#fff0f0', borderColor: '#f0b8b8', borderWidth: 1, borderRadius: 16, padding: 18, flexDirection: 'row', alignItems: 'center', gap: 12 })}
+        >
+          <View style={{ flex: 1 }}>
             <T weight="bold" style={{ color: '#5a2a2a' }}>
               In danger right now?
-            </T>{' '}
-            Call <T weight="bold" style={{ color: '#5a2a2a' }}>{c.emergency}</T> for emergency help.
-          </T>
-        </Card>
+            </T>
+            <T style={{ color: '#5a2a2a' }}>
+              Tap to call <T weight="bold" style={{ color: '#5a2a2a' }}>{c.emergency}</T> for emergency help.
+            </T>
+          </View>
+          <View style={{ backgroundColor: '#c0392b', borderRadius: 999, paddingHorizontal: 14, paddingVertical: 8 }}>
+            <T weight="bold" maxFontSizeMultiplier={1.4} style={{ color: '#fff' }}>
+              Call
+            </T>
+          </View>
+        </Pressable>
         <Card style={{ gap: 16 }}>
           {c.services.map((sv) => (
             <View key={sv.name} style={{ gap: 4 }}>
