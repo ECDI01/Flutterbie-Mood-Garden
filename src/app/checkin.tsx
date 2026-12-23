@@ -65,7 +65,7 @@ export default function CheckIn() {
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: C.bg }}>
       <KeyboardScroll contentContainerStyle={{ padding: 20, gap: 14, paddingBottom: 40 }}>
-        <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, justifyContent: 'space-between', alignItems: 'center' }}>
           <Chip label="Cancel" onPress={() => router.back()} />
           <View style={{ flexDirection: 'row', backgroundColor: C.chip, borderRadius: 12, padding: 3 }}>
             {(['morning', 'afternoon', 'evening'] as When[]).map((k) => (

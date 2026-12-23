@@ -49,6 +49,7 @@ export default function Garden() {
   const todays = s.checkIns.filter((c) => c.date === t);
   const mood = todays.length ? todays[todays.length - 1].mood : null;
   const slot = slotNow();
+  const [hdrH, setHdrH] = useState(64);
   const greet = slot === 'evening' ? 'Good evening' : slot === 'afternoon' ? 'Good afternoon' : 'Good morning';
 
   const [skyDark, setSkyDark] = useState(false);
@@ -90,21 +91,22 @@ export default function Garden() {
       <ScrollView contentContainerStyle={{ paddingBottom: 40 }}>
         {/* The garden fills the top of the screen; the day, date and greeting sit in its sky. */}
         <View>
-          <GardenView state={state} onMessage={onMessage} hero extraTop={insets.top + 74} />
-          <View pointerEvents="box-none" style={{ position: 'absolute', top: insets.top + 10, left: 18, right: 18, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
-            <View pointerEvents="none">
-              <T weight="bold" style={{ color: skyDark ? '#d8def5' : '#4c5d53', fontSize: 14 }}>
+          <GardenView state={state} onMessage={onMessage} hero extraTop={insets.top + Math.max(74, hdrH + 4)} />
+          {/* Date and support pill share a row; the greeting gets the full width below so big text never collides. */}
+          <View pointerEvents="box-none" onLayout={(e) => setHdrH(Math.ceil(e.nativeEvent.layout.height))} style={{ position: 'absolute', top: insets.top + 10, left: 18, right: 18 }}>
+            <View pointerEvents="box-none" style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+              <T weight="bold" numberOfLines={1} pointerEvents="none" style={{ flex: 1, color: skyDark ? '#d8def5' : '#4c5d53', fontSize: 14 }}>
                 {fmtDate(new Date())}
               </T>
-              <T weight="heavy" style={{ fontSize: 28, color: skyDark ? '#ffffff' : '#2a3a31' }}>
-                {greet}
-              </T>
+              <Pressable onPress={() => router.push('/support')} accessibilityRole="button" style={{ backgroundColor: 'rgba(255,255,255,.85)', borderRadius: 999, paddingHorizontal: 14, paddingVertical: 7 }}>
+                <T weight="bold" style={{ color: '#2a3a31', fontSize: 14 }}>
+                  Need support?
+                </T>
+              </Pressable>
             </View>
-            <Pressable onPress={() => router.push('/support')} accessibilityRole="button" style={{ backgroundColor: 'rgba(255,255,255,.85)', borderRadius: 999, paddingHorizontal: 14, paddingVertical: 9 }}>
-              <T weight="bold" style={{ color: '#2a3a31', fontSize: 14 }}>
-                Need support?
-              </T>
-            </Pressable>
+            <T weight="heavy" pointerEvents="none" style={{ fontSize: 28, color: skyDark ? '#ffffff' : '#2a3a31' }}>
+              {greet}
+            </T>
           </View>
         </View>
         <View style={{ padding: 18, paddingTop: 10, gap: 14 }}>
