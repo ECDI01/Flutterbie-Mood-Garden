@@ -44,10 +44,11 @@ function render() {
 // The resting butterfly: side-on with wings folded, head up, clinging to a stem.
 // Once every 6 seconds it opens its wings for 1 second (Casey, 21 Dec). Still when asleep.
 function perchHTML(sleep) {
-  const w = focus().wing;
+  const w = focus().wing, W = WINGS[w] || WINGS[0];
   const side = butterflySide(w, sleep).replace('class="shk"', '').replace(/^<svg[^>]*>/, '').replace(/<\/svg>$/, '');
-  const folded = `<svg viewBox="0 0 100 100" style="overflow:visible"><g transform="rotate(-90 50 50) translate(2 -4)">${side}</g></svg>`;
-  return `<div class="perch${sleep ? '' : ' open6'}"><div class="ps">${folded}</div><div class="po">${butterflyOpen(w, sleep)}</div></div>`;
+  // The wing on the far side slowly tilts back towards the tail and returns (Casey, 23 Dec). Still when asleep.
+  const back = `<g class="${sleep ? '' : 'bw6'}"><path d="M46 62 C28 52 20 72 30 82 C38 90 49 77 50 64Z" fill="${W.b}"/><path d="M47 61 C34 32 44 6 66 8 C82 10 78 34 61 59Z" fill="${W.a}"/><path d="M46 62 C28 52 20 72 30 82 C38 90 49 77 50 64Z M47 61 C34 32 44 6 66 8 C82 10 78 34 61 59Z" fill="#3a2f4a" opacity=".16"/></g>`;
+  return `<div class="perch"><svg viewBox="0 0 100 100" style="overflow:visible"><g transform="rotate(-90 50 50) translate(2 -4)">${back}${side}</g></svg></div>`;
 }
 
 // Where the focus caterpillar / chrysalis / butterfly sits (Casey's rules, 21 Dec):

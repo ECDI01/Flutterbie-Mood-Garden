@@ -1,13 +1,14 @@
 import { useEffect } from 'react';
 import { View } from 'react-native';
 import RA, { Easing, interpolate, useAnimatedStyle, useSharedValue, withDelay, withRepeat, withSequence, withTiming } from 'react-native-reanimated';
+import { butterflyBackWingSvg } from '../lib/art';
 import { Stage } from '../lib/data';
 import { mascotSvg, Member } from '../lib/lifecycle';
 import { Art } from './ui';
 
 // Flutterbie pictures that move the way they do in the garden (Casey, 23 Dec):
 // caterpillars inch back and forth, a chrysalis wiggles for 1s every 5s, a resting butterfly
-// opens its wings for 1s every 6s, and a flown butterfly flutters and bobs.
+// slowly tilts its back wing every 6s, and a flown butterfly flutters and bobs.
 export function MascotMotion({ stage, m, width, height, flying }: { stage: Stage; m: Member; width: number; height: number; flying?: boolean }) {
   const fly = flying ?? stage === 'flown';
   const p = useSharedValue(0);
@@ -23,7 +24,12 @@ export function MascotMotion({ stage, m, width, height, flying }: { stage: Stage
         ),
         -1,
       );
-    else if (!fly) p.value = withRepeat(withSequence(withDelay(5000, withTiming(1, { duration: 140 })), withDelay(720, withTiming(0, { duration: 140 }))), -1);
+    else if (!fly)
+      // Back wing: tilts over 1.6s, rests 0.8s, eases back over 1.6s, then 2s still = every 6s.
+      p.value = withRepeat(
+        withSequence(withTiming(1, { duration: 1600, easing: Easing.inOut(Easing.sin) }), withDelay(800, withTiming(0, { duration: 1600, easing: Easing.inOut(Easing.sin) })), withDelay(2000, withTiming(0, { duration: 0 }))),
+        -1,
+      );
     else p.value = withRepeat(withTiming(1, { duration: 2400, easing: Easing.linear }), -1);
   }, [stage, fly, p]);
 
@@ -42,8 +48,7 @@ export function MascotMotion({ stage, m, width, height, flying }: { stage: Stage
     }
     return {};
   });
-  const openStyle = useAnimatedStyle(() => ({ opacity: !fly && stage !== 'caterpillar' && stage !== 'chrysalis' ? p.value : 0 }));
-  const sideStyle = useAnimatedStyle(() => ({ opacity: !fly && stage !== 'caterpillar' && stage !== 'chrysalis' ? 1 - p.value : 1 }));
+  const backWing = useAnimatedStyle(() => ({ transformOrigin: '50% 62%', transform: [{ rotate: `${-28 * p.value}deg` }] }));
 
   if (stage === 'caterpillar' || stage === 'chrysalis' || fly)
     return (
@@ -53,12 +58,12 @@ export function MascotMotion({ stage, m, width, height, flying }: { stage: Stage
     );
   return (
     <View style={{ width, height }}>
-      <RA.View style={[{ position: 'absolute' }, sideStyle]}>
+      <RA.View style={[{ position: 'absolute', width, height }, backWing]}>
+        <Art xml={butterflyBackWingSvg(m.wing)} width={width} height={height} />
+      </RA.View>
+      <View style={{ position: 'absolute' }}>
         <Art xml={mascotSvg(stage, m, { flying: false })} width={width} height={height} />
-      </RA.View>
-      <RA.View style={[{ position: 'absolute' }, openStyle]}>
-        <Art xml={mascotSvg(stage, m, { flying: true })} width={width} height={height} />
-      </RA.View>
+      </View>
     </View>
   );
 }

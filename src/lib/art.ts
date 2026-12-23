@@ -32,6 +32,14 @@ export function butterflySideSvg(w = 0, sleep = false) {
   return `<svg viewBox="0 0 100 100"><path d="M46 62 C28 52 20 72 30 82 C38 90 49 77 50 64Z" fill="${W.b}"/><circle cx="34" cy="75" r="2.8" fill="${W.d}" opacity=".8"/><path d="M47 61 C34 32 44 6 66 8 C82 10 78 34 61 59Z" fill="${W.a}"/><path d="M52 56 C46 38 52 20 64 16" stroke="${W.d}" stroke-width="1.4" fill="none" opacity=".5"/><circle cx="62" cy="24" r="4.2" fill="${W.d}" opacity=".85"/><circle cx="67" cy="37" r="2.6" fill="${W.d}" opacity=".85"/><path d="M46 67 L42 77 M54 68 L54 78 M62 67 L66 77" stroke="#6d5a86" stroke-width="2" stroke-linecap="round"/><rect x="32" y="58" width="44" height="11" rx="5.5" fill="#6d5a86"/><path d="M42 59 v9 M50 59 v9 M58 59 v9" stroke="#5a4870" stroke-width="1.2" opacity=".6"/><path d="M80 49 Q84 38 92 33 M76 49 Q77 38 83 30" stroke="#6d5a86" stroke-width="2.2" fill="none" stroke-linecap="round"/><circle cx="92" cy="33" r="3" fill="${W.a}"/><circle cx="83" cy="30" r="3" fill="${W.a}"/><circle cx="80" cy="58" r="10.5" fill="#7f6b98"/>${sleep ? '<path d="M81 56 q3 3 6 0" stroke="#2f2a3a" stroke-width="2" fill="none" stroke-linecap="round"/>' : '<circle cx="84" cy="56" r="2.7" fill="#2f2a3a"/><circle cx="85" cy="55" r=".9" fill="#fff"/>'}<circle cx="85" cy="62.5" r="2.3" fill="#ff9fb8" opacity=".8"/><path d="M82 63.5 q2.5 2 5 0" stroke="#2f2a3a" stroke-width="1.5" fill="none" stroke-linecap="round"/></svg>`;
 }
 
+// Just the far-side wing of the resting butterfly, slightly shaded, for the slow back-wing tilt (Casey, 23 Dec).
+export function butterflyBackWingSvg(w = 0) {
+  const W = WINGS[w] || WINGS[0];
+  const hind = 'M46 62 C28 52 20 72 30 82 C38 90 49 77 50 64Z';
+  const fore = 'M47 61 C34 32 44 6 66 8 C82 10 78 34 61 59Z';
+  return `<svg viewBox="0 0 100 100"><path d="${hind}" fill="${W.b}"/><path d="${fore}" fill="${W.a}"/><path d="${hind} ${fore}" fill="#3a2f4a" opacity=".16"/></svg>`;
+}
+
 // Open wings are only for flying butterflies.
 export function butterflyOpenSvg(w = 0, sleep = false) {
   const W = WINGS[w] || WINGS[0];
