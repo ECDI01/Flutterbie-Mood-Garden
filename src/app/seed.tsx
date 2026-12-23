@@ -69,10 +69,14 @@ export default function Seed() {
           <T weight="bold" style={{ fontSize: 17, lineHeight: 24, textAlign: 'center' }}>
             {words}
           </T>
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 10 }}>
-            <Art xml={butterflyOpenSvg(focus(s.fam).wing)} width={26} height={26} />
-            <T weight="heavy" style={{ fontSize: 12, color: '#8a7a8a' }}>
-              Grown in Flutterbie: Mood Garden
+          {/* Footer in three rows: butterfly, "Grown in", app name (Casey, 23 Dec). */}
+          <View style={{ alignItems: 'center', gap: 2, marginTop: 10 }}>
+            <Art xml={butterflyOpenSvg(focus(s.fam).wing)} width={30} height={30} />
+            <T weight="semibold" style={{ fontSize: 12, color: '#8a7a8a', textAlign: 'center' }}>
+              Grown in
+            </T>
+            <T weight="heavy" style={{ fontSize: 13, color: '#8a7a8a', textAlign: 'center' }}>
+              Flutterbie: Mood Garden
             </T>
           </View>
         </View></PaleInk>

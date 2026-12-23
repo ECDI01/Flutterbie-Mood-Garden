@@ -19,7 +19,7 @@ function MoodCalendar({ byDate }: { byDate: Record<string, number> }) {
   const cells = [...Array(off).fill(null), ...Array.from({ length: dim }, (_, i) => i + 1)];
   return (
     <Card style={{ gap: 10 }}>
-      <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', columnGap: 10, justifyContent: 'space-between', alignItems: 'baseline' }}>
         <T weight="bold">{now.toLocaleDateString('en-AU', { month: 'long', year: 'numeric' })}</T>
         <T style={{ color: C.soft, fontSize: 13 }}>Mood calendar</T>
       </View>

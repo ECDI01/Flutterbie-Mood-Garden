@@ -22,6 +22,17 @@ export function caterpillarSvg(sleep = false, g = 0) {
   return `<svg viewBox="0 0 120 80">${segs}<path d="M84 30 Q80 14 74 12 M96 30 Q100 14 106 12" stroke="${C[2]}" stroke-width="2.4" fill="none" stroke-linecap="round"/><circle cx="74" cy="12" r="3.4" fill="#f6a8c0"/><circle cx="106" cy="12" r="3.4" fill="#f6a8c0"/><circle cx="90" cy="45" r="18" fill="${C[1]}"/>${fbFace(90, 44, sleep)}</svg>`;
 }
 
+// The caterpillar in separate layers (4 body segments + head) so each can move for the arching crawl.
+export function caterpillarPartsSvg(g = 0) {
+  const C = (GENS[g] || GENS[0]).c;
+  const segs = [22, 38, 54, 70].map(
+    (x, i) =>
+      `<svg viewBox="0 0 120 80"><circle cx="${x}" cy="56" r="13" fill="${i % 2 ? C[1] : C[0]}"/><circle cx="${x - 3}" cy="51" r="4" fill="#fff" opacity=".35"/><rect x="${x - 3}" y="66" width="6" height="6" rx="3" fill="${C[2]}"/></svg>`,
+  );
+  const head = `<svg viewBox="0 0 120 80"><path d="M84 30 Q80 14 74 12 M96 30 Q100 14 106 12" stroke="${C[2]}" stroke-width="2.4" fill="none" stroke-linecap="round"/><circle cx="74" cy="12" r="3.4" fill="#f6a8c0"/><circle cx="106" cy="12" r="3.4" fill="#f6a8c0"/><circle cx="90" cy="45" r="18" fill="${C[1]}"/>${fbFace(90, 44, false)}</svg>`;
+  return { segs, head };
+}
+
 export function chrysalisSvg(sleep = false, g = 0) {
   const C = (GENS[g] || GENS[0]).h;
   return `<svg viewBox="0 0 100 120"><defs><linearGradient id="cg${g}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${C[0]}"/><stop offset="1" stop-color="${C[1]}"/></linearGradient></defs><path d="M10 8 Q50 0 90 10" stroke="#8a6a4a" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M76 8 q8 -8 16 -4 q-6 8 -16 4z" fill="#7cc49a"/><line x1="50" y1="5" x2="50" y2="20" stroke="#8a6a4a" stroke-width="2"/><path d="M50 18 C76 30 78 82 50 112 C22 82 24 30 50 18Z" fill="url(#cg${g})"/><path d="M30 70 Q50 78 70 70 M33 88 Q50 95 67 88" stroke="#e8c26b" stroke-width="2.4" fill="none" opacity=".8"/><circle cx="62" cy="40" r="4" fill="#fff" opacity=".5"/>${fbFace(50, 52, true)}</svg>`;
