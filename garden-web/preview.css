@@ -128,7 +128,8 @@ textarea.tx{min-height:90px;resize:none}
 .gfull .gtop{position:absolute;top:52px;left:16px;right:16px;display:flex;justify-content:space-between;align-items:flex-start;gap:10px;z-index:5}
 .gfull .gmsg{margin:0;text-align:left;flex:1;font-weight:700}
 .gbtn{width:40px;height:40px;border-radius:50%;background:rgba(255,255,255,.85);color:#2a3a31;display:grid;place-items:center;flex:none}
-.garden .gbtn{position:absolute;right:10px;top:10px;width:34px;height:34px;z-index:5}
+.garden .gbtns{position:absolute;right:10px;top:10px;display:flex;gap:8px;z-index:5}
+.garden .gbtn{width:34px;height:34px}
 .phone.land{width:820px;height:390px}
 .phone.land .notch{top:50%;left:10px;transform:translateY(-50%);width:32px;height:118px}
 .phone.land .gfull .gtop{top:14px;left:150px;right:20px}
@@ -142,7 +143,7 @@ textarea.tx{min-height:90px;resize:none}
 .fly{position:absolute;width:58px;height:58px;margin:-29px 0 0 -29px;transition:left 1.8s ease-in-out,top 1.8s ease-in-out;pointer-events:none;z-index:3}
 .fly svg{width:100%;height:100%}
 .gmsg{margin:10px 2px 0;color:var(--soft);font-size:14px;font-weight:600;text-align:center}
-.can{position:absolute;left:12px;top:12px;background:rgba(255,255,255,.85);color:#2a3a31;border-radius:10.5px;padding:5px 9px;font-size:12px;font-weight:800;display:flex;align-items:center;gap:4px}
+.can{position:absolute;left:12px;bottom:12px;background:rgba(255,255,255,.85);color:#2a3a31;border-radius:10.5px;padding:5px 9px;font-size:12px;font-weight:800;display:flex;align-items:center;gap:4px}
 .flw{cursor:pointer}
 .sway{transform-box:fill-box;transform-origin:50% 100%;animation:sway 4s ease-in-out infinite alternate}
 @keyframes sway{from{transform:rotate(-3deg)}to{transform:rotate(3deg)}}
