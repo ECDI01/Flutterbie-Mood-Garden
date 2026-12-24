@@ -1,7 +1,9 @@
 import { router } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
-import { useCallback, useMemo, useState } from 'react';
-import { Modal, Pressable, useWindowDimensions, View } from 'react-native';
+import { useCallback, useMemo, useRef, useState } from 'react';
+import { Modal, Platform, Pressable, Share, useWindowDimensions, View, ViewInstance } from 'react-native';
+import * as Sharing from 'expo-sharing';
+import { captureRef } from 'react-native-view-shot';
 import * as ScreenOrientation from 'expo-screen-orientation';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -27,6 +29,9 @@ import { ProTag } from '../../components/ProTag';
 
 const fmtDate = (d: Date, o: Intl.DateTimeFormatOptions = { weekday: 'long', day: 'numeric', month: 'long' }) => d.toLocaleDateString('en-AU', o);
 
+// A simple share symbol: a tray with an arrow rising out of it.
+const SHARE_ICON = `<svg viewBox="0 0 24 24"><path d="M12 3v12M7 8l5-5 5 5" stroke="#2a3a31" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M5 13v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5" stroke="#2a3a31" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+
 export default function Garden() {
   const { s, pro, days, accent, saveCheckIn } = useStore();
   const [bfly, setBfly] = useState<number | null>(null);
@@ -51,6 +56,24 @@ export default function Garden() {
   const slot = slotNow();
   const [hdrH, setHdrH] = useState(64);
   const { width: winW } = useWindowDimensions();
+  // Casey: share a picture of the garden. The buttons hide while the picture is taken.
+  const shotRef = useRef<ViewInstance>(null);
+  const [shooting, setShooting] = useState(false);
+  const shareGarden = async () => {
+    try {
+      if (Platform.OS !== 'web' && (await Sharing.isAvailableAsync())) {
+        setShooting(true);
+        await new Promise((ok) => setTimeout(ok, 250));
+        const uri = await captureRef(shotRef as never, { format: 'png', quality: 1, result: 'tmpfile' });
+        setShooting(false);
+        await Sharing.shareAsync(uri, { mimeType: 'image/png', dialogTitle: 'Share your garden' });
+        return;
+      }
+    } catch {
+      setShooting(false);
+    }
+    Share.share({ message: 'My little garden is growing in Flutterbie: Mood Garden 🌼' }).catch(() => {});
+  };
   const [pastSky, setPastSky] = useState(false); // scrolled below the garden: give the status bar a plain backing
   const greet = slot === 'evening' ? 'Good evening' : slot === 'afternoon' ? 'Good afternoon' : 'Good morning';
 
@@ -98,7 +121,7 @@ export default function Garden() {
           if (past !== pastSky) setPastSky(past);
         }}>
         {/* The garden fills the top of the screen; the day, date and greeting sit in its sky. */}
-        <View>
+        <View ref={shotRef} collapsable={false}>
           <GardenView state={state} onMessage={onMessage} hero extraTop={insets.top + Math.max(74, hdrH + 4)} />
           {/* Date and support pill share a row; the greeting gets the full width below so big text never collides. */}
           <View pointerEvents="box-none" onLayout={(e) => setHdrH(Math.ceil(e.nativeEvent.layout.height))} style={{ position: 'absolute', top: insets.top + 10, left: 18, right: 18 }}>
@@ -106,11 +129,18 @@ export default function Garden() {
               <T weight="bold" numberOfLines={1} pointerEvents="none" style={{ flex: 1, color: skyDark ? '#d8def5' : '#4c5d53', fontSize: 14 }}>
                 {fmtDate(new Date())}
               </T>
-              <Pressable onPress={() => router.push('/support')} accessibilityRole="button" style={{ backgroundColor: 'rgba(255,255,255,.85)', borderRadius: 999, paddingHorizontal: 14, paddingVertical: 7 }}>
-                <T weight="bold" style={{ color: '#2a3a31', fontSize: 14 }}>
-                  Need support?
-                </T>
-              </Pressable>
+              {!shooting && (
+                <>
+                  <Pressable onPress={shareGarden} accessibilityRole="button" accessibilityLabel="Share a picture of your garden" style={{ backgroundColor: 'rgba(255,255,255,.85)', borderRadius: 999, width: 36, height: 36, alignItems: 'center', justifyContent: 'center' }}>
+                    <Art xml={SHARE_ICON} width={20} height={20} />
+                  </Pressable>
+                  <Pressable onPress={() => router.push('/support')} accessibilityRole="button" style={{ backgroundColor: 'rgba(255,255,255,.85)', borderRadius: 999, paddingHorizontal: 14, paddingVertical: 7 }}>
+                    <T weight="bold" style={{ color: '#2a3a31', fontSize: 14 }}>
+                      Need support?
+                    </T>
+                  </Pressable>
+                </>
+              )}
             </View>
             <T weight="heavy" pointerEvents="none" style={{ fontSize: 28, color: skyDark ? '#ffffff' : '#2a3a31' }}>
               {greet}

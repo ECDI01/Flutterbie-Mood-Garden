@@ -87,7 +87,12 @@ function moonPhase(){const d=dateOf(S.day);const h=S.time==='now'?realH():20;d.s
 function moonG(X,Y,bg){const r=22,p=moonPhase(),k=Math.cos(2*Math.PI*p),rx=Math.abs(k)*r,wax=p<.5,top=`${X} ${Y-r}`,bot=`${X} ${Y+r}`;
  const lit=wax?`M${top} A${r} ${r} 0 0 1 ${bot} A${rx.toFixed(2)} ${r} 0 0 ${k>0?0:1} ${top}Z`:`M${top} A${r} ${r} 0 0 0 ${bot} A${rx.toFixed(2)} ${r} 0 0 ${k>0?1:0} ${top}Z`;
  const flip=SUPPORT[S.country].h==='south'?` transform="translate(${2*X} 0) scale(-1 1)"`:'';
- return `<circle cx="${X}" cy="${Y}" r="${r+9}" fill="#fff6d6" opacity="${(.04+.14*(1-k)/2).toFixed(2)}"/><circle cx="${X}" cy="${Y}" r="${r}" fill="#2c3566"/><g${flip}>${p<.03||p>.97?'':`<path d="${lit}" fill="#fff6d6"/>`}</g><circle cx="${X}" cy="${Y}" r="${r}" fill="none" stroke="#fff6d6" stroke-opacity=".18" stroke-width="1"/>`}
+ return `<circle cx="${X}" cy="${Y}" r="${r+9}" fill="#fff6d6" opacity="${(.04+.14*(1-k)/2).toFixed(2)}"/><circle cx="${X}" cy="${Y}" r="${r}" fill="#2c3566"/><g${flip}>${p<.03||p>.97?'':`<path d="${lit}" fill="#fff6d6"/>`}</g><circle cx="${X}" cy="${Y}" r="${r}" fill="none" stroke="#fff6d6" stroke-opacity=".18" stroke-width="1"/>${moonFace(X,Y,lit,flip,p)}`}
+// Casey: the man in the moon. A sleepy, smiling face: warm lines on the lit part, soft pale lines on the shadowed part.
+let moonN=0;
+function moonFace(X,Y,lit,flip,p){const id='mlit'+(moonN++),face=c=>`<path d="M${X-11} ${Y-3} q4 3.4 8 0 M${X+3} ${Y-3} q4 3.4 8 0" stroke="${c}" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M${X-5} ${Y+6} q5 4.5 10 0" stroke="${c}" stroke-width="2" fill="none" stroke-linecap="round"/>`;
+ const none=p<.03||p>.97,full=Math.abs(p-.5)<.03;
+ return `${none?'':`<clipPath id="${id}"><path d="${lit}"${flip.replace(' transform=',' transform=')}/></clipPath>`}<g opacity=".55">${face('#8f9be0')}</g>${none?'':`<g clip-path="url(#${id})"><circle cx="${X}" cy="${Y}" r="22" fill="#fff6d6"/>${face('#a08a4e')}<circle cx="${X-12}" cy="${Y+3}" r="2.8" fill="#f6a8c0" opacity=".6"/><circle cx="${X+12}" cy="${Y+3}" r="2.8" fill="#f6a8c0" opacity=".6"/></g>`}`}
 function weatherNow(){if(S.weather!=='auto')return S.weather;const m=S.today.mood;if(m==null)return 'cloud';return m>=4?'sun':m===3?'cloud':m===2?'rain':'storm'}
 const night=()=>tod()==='evening';
 const resting=()=>S.day-S.lastGrat>=4;

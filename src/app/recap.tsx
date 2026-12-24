@@ -1,11 +1,13 @@
 import { router } from 'expo-router';
 import { useMemo, useRef, useState } from 'react';
-import { Pressable, ScrollView, ScrollViewInstance, Share, View } from 'react-native';
+import * as Sharing from 'expo-sharing';
+import { Platform, Pressable, ScrollView, ScrollViewInstance, Share, View, ViewInstance } from 'react-native';
+import { captureRef } from 'react-native-view-shot';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { MoodIcon } from '../components/MoodIcon';
 import { ProLock } from '../components/ProLock';
 import { Art, FontCap, PaleInk, T } from '../components/ui';
-import { FlowerKind, miniFlowerSvg } from '../lib/art';
+import { butterflyOpenSvg, FlowerKind, miniFlowerSvg } from '../lib/art';
 import { catOf, plural, TAGS } from '../lib/data';
 import { dayRecords, moodIndex } from '../lib/insights';
 import { focus, mascotSvg, stageOf } from '../lib/lifecycle';
@@ -33,10 +35,25 @@ export default function RecapScreen() {
     ref.current?.scrollTo({ x: n * (slideW + 12), animated: true });
     setPage(n);
   };
-  const share = () =>
-    Share.share({
-      message: `My ${mon} in Flutterbie: ${r.days} check-in days${r.days ? `, mostly ${moodWord(r.avg).toLowerCase()}` : ''}, and ${r.flowers.n} new flower${r.flowers.n === 1 ? '' : 's'} in my garden.`,
-    }).catch(() => {});
+  // Casey: sharing the recap shares a picture of the cards, laid out two by two with a Flutterbie tile.
+  const sheet = useRef<ViewInstance>(null);
+  const [shot, setShot] = useState(false);
+  const text = `My ${mon} in Flutterbie: ${r.days} check-in days${r.days ? `, mostly ${moodWord(r.avg).toLowerCase()}` : ''}, and ${r.flowers.n} new flower${r.flowers.n === 1 ? '' : 's'} in my garden.`;
+  const share = async () => {
+    try {
+      if (Platform.OS !== 'web' && (await Sharing.isAvailableAsync())) {
+        setShot(true);
+        await new Promise((ok) => setTimeout(ok, 450));
+        const uri = await captureRef(sheet as never, { format: 'png', quality: 1, result: 'tmpfile' });
+        setShot(false);
+        await Sharing.shareAsync(uri, { mimeType: 'image/png', dialogTitle: `Share your ${mon} recap` });
+        return;
+      }
+    } catch {
+      setShot(false);
+    }
+    Share.share({ message: text }).catch(() => {});
+  };
 
   const avgLine = !r.days
     ? 'Check in this month to see how it felt.'
@@ -199,6 +216,34 @@ export default function RecapScreen() {
           </ProLock>
         </View>
       </ScrollView>
+      {shot && (
+        // Drawn off-screen only while the picture is being made.
+        <View ref={sheet} collapsable={false} style={{ position: 'absolute', left: -10000, top: 0, width: 696, padding: 20, gap: 16, backgroundColor: '#fffdf8' }}>
+          <PaleInk>
+            <FontCap max={1}>
+              <T weight="heavy" style={{ fontSize: 30, textAlign: 'center', marginVertical: 6 }}>
+                My {mon} in bloom
+              </T>
+              <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 16 }}>
+                {slides.map((sl, i) => (
+                  <View key={i} style={{ width: 320, minHeight: 440, borderRadius: 21, padding: 24, backgroundColor: COLOURS[i], justifyContent: 'space-between', gap: 16 }}>
+                    {sl}
+                  </View>
+                ))}
+                <View style={{ width: 320, minHeight: 440, borderRadius: 21, padding: 24, backgroundColor: '#ffffff', borderWidth: 2, borderColor: '#f3e6ec', alignItems: 'center', justifyContent: 'center', gap: 6 }}>
+                  <Art xml={butterflyOpenSvg(m.wing)} width={110} height={110} />
+                  <T weight="semibold" style={{ fontSize: 18, color: '#8a7a8a', marginTop: 10 }}>
+                    Grown in
+                  </T>
+                  <T weight="heavy" style={{ fontSize: 22, color: '#8a7a8a', textAlign: 'center' }}>
+                    Flutterbie: Mood Garden
+                  </T>
+                </View>
+              </View>
+            </FontCap>
+          </PaleInk>
+        </View>
+      )}
     </SafeAreaView>
   );
 }

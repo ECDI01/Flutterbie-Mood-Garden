@@ -1,5 +1,5 @@
 import React, { useEffect, useRef } from 'react';
-import { Animated, Easing, Pressable, StyleSheet, Text, TextProps, View, ViewProps } from 'react-native';
+import { Animated, Easing, Pressable, StyleSheet, Text, TextProps, useWindowDimensions, View, ViewProps } from 'react-native';
 import { SvgXml } from 'react-native-svg';
 import { useStore } from '../lib/store';
 import { C, F, INK, R } from '../lib/theme';
@@ -16,10 +16,37 @@ export function FontCap({ max, children }: { max: number; children: React.ReactN
   return <CapCtx.Provider value={max}>{children}</CapCtx.Provider>;
 }
 
-export function T({ style, weight = 'regular', ...p }: TextProps & { weight?: keyof typeof F }) {
+// Casey: words must never break in the middle. If a word doesn't fit on its line (big phone text,
+// long words like "December"), the text shrinks a step at a time until every word fits whole.
+const W = /[\p{L}\p{N}'’]/u;
+function splitsWord(lines: { text: string }[]) {
+  for (let i = 0; i < lines.length - 1; i++) {
+    const a = lines[i].text, b = lines[i + 1].text;
+    if (a && b && W.test(a[a.length - 1]) && W.test(b[0])) return true;
+  }
+  return false;
+}
+
+export function T({ style, weight = 'regular', onTextLayout, ...p }: TextProps & { weight?: keyof typeof F }) {
   const ink = React.useContext(InkCtx);
   const cap = React.useContext(CapCtx);
-  return <Text maxFontSizeMultiplier={cap} {...p} style={[{ fontFamily: F[weight], color: ink ?? C.ink, fontSize: 16 }, style]} />;
+  const [k, setK] = React.useState(1);
+  const { width } = useWindowDimensions();
+  const txt = typeof p.children === 'string' || typeof p.children === 'number' ? String(p.children) : Array.isArray(p.children) ? p.children.filter((c) => typeof c === 'string' || typeof c === 'number').join('') : '';
+  useEffect(() => setK(1), [txt, width]);
+  const flat = StyleSheet.flatten([{ fontSize: 16 }, style]) as { fontSize: number; lineHeight?: number };
+  const fit = k < 1 ? { fontSize: flat.fontSize * k, ...(flat.lineHeight ? { lineHeight: flat.lineHeight * k } : null) } : null;
+  return (
+    <Text
+      maxFontSizeMultiplier={cap}
+      {...p}
+      onTextLayout={(e) => {
+        onTextLayout?.(e);
+        if (k > 0.45 && splitsWord(e.nativeEvent.lines)) setK((v) => v * 0.9);
+      }}
+      style={[{ fontFamily: F[weight], color: ink ?? C.ink, fontSize: 16 }, style, fit]}
+    />
+  );
 }
 
 export function Card({ style, ...p }: ViewProps) {

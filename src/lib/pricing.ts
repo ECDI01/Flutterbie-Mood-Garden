@@ -1,8 +1,8 @@
 // Flutterbie Pro prices, approved by Casey on 21 Dec 2026 (match Daylio's store prices).
 // At launch the real, local prices come from Google Play; these are shown in the tester app.
 export type Plan = 'monthly' | 'yearly' | 'lifetime';
-const AU = { cur: 'A$', monthly: 7.99, yearly: 59.99, lifetime: 79.99 };
-const US = { cur: 'US$', monthly: 4.99, yearly: 35.99, lifetime: 59.99 };
+const AU = { cur: 'A$', monthly: 7.99, yearly: 59.99, lifetime: 119.99 };
+const US = { cur: 'US$', monthly: 4.99, yearly: 35.99, lifetime: 71.99 };
 
 export function pricesFor(country: string) {
   const p = country === 'AU' ? AU : US;
