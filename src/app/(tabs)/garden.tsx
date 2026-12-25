@@ -31,6 +31,11 @@ const fmtDate = (d: Date, o: Intl.DateTimeFormatOptions = { weekday: 'long', day
 
 // A simple share symbol: a tray with an arrow rising out of it.
 
+const ROUND = { backgroundColor: 'rgba(255,255,255,.85)', borderRadius: 999, width: 36, height: 36, alignItems: 'center', justifyContent: 'center' } as const;
+const ICON = (d: string) => `<svg viewBox="0 0 24 24"><path d="${d}" stroke="#2a3a31" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+const FULL_ICON = ICON('M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5');
+const SHARE_ICON = ICON('M12 3v12M7 8l5-5 5 5M5 13v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5');
+
 export default function Garden() {
   const { s, pro, days, accent, saveCheckIn } = useStore();
   const [bfly, setBfly] = useState<number | null>(null);
@@ -40,12 +45,15 @@ export default function Garden() {
   const [night, setNight] = useState(false);
   const [flowerId, setFlowerId] = useState<string | null>(null);
   const [full, setFull] = useState(false);
+  const [shooting, setShooting] = useState(false);
+  const fullOn = useRef(false);
+  fullOn.current = full;
+  const fullRef = useRef<ViewInstance>(null);
   const [land, setLand] = useState(false);
   const insets = useSafeAreaInsets();
   const state = useMemo(() => gardenState(s, pro, days), [s, pro, days]);
-  const [shooting, setShooting] = useState(false);
   const gState = useMemo(() => ({ ...state, shot: shooting }), [state, shooting]);
-  const fullState = useMemo(() => ({ ...state, full: 1, land: land ? 1 : 0, padTop: land ? 4 : insets.top }), [state, land, insets.top]);
+  const fullState = useMemo(() => ({ ...state, full: 1, land: land ? 1 : 0, padTop: land ? 4 : insets.top, shot: shooting }), [state, land, insets.top, shooting]);
   const exitFull = useCallback(() => {
     setFull(false);
     setLand(false);
@@ -64,7 +72,7 @@ export default function Garden() {
       if (Platform.OS !== 'web' && (await Sharing.isAvailableAsync())) {
         setShooting(true);
         await new Promise((ok) => setTimeout(ok, 400));
-        const uri = await captureRef(shotRef as never, { format: 'png', quality: 1, result: 'tmpfile' });
+        const uri = await captureRef((fullOn.current ? fullRef : shotRef) as never, { format: 'png', quality: 1, result: 'tmpfile' });
         setShooting(false);
         await Sharing.shareAsync(uri, { mimeType: 'image/png', dialogTitle: 'Share your garden' });
         return;
@@ -130,6 +138,17 @@ export default function Garden() {
               <T weight="bold" numberOfLines={1} pointerEvents="none" style={{ flex: 1, color: skyDark ? '#d8def5' : '#4c5d53', fontSize: 14 }}>
                 {fmtDate(new Date())}
               </T>
+              {/* Casey: full screen then share, at the very top right of every garden view; hidden in the shared picture. */}
+              {!shooting && (
+                <>
+                  <Pressable onPress={() => setFull(true)} accessibilityRole="button" accessibilityLabel="Full screen garden" style={ROUND}>
+                    <Art xml={FULL_ICON} width={18} height={18} />
+                  </Pressable>
+                  <Pressable onPress={shareGarden} accessibilityRole="button" accessibilityLabel="Share a picture of your garden" style={ROUND}>
+                    <Art xml={SHARE_ICON} width={18} height={18} />
+                  </Pressable>
+                </>
+              )}
             </View>
             <T weight="heavy" pointerEvents="none" style={{ fontSize: 28, color: skyDark ? '#ffffff' : '#2a3a31' }}>
               {greet}
@@ -280,7 +299,9 @@ export default function Garden() {
       {pastSky && <View pointerEvents="none" style={{ position: 'absolute', top: 0, left: 0, right: 0, height: insets.top, backgroundColor: C.bg }} />}
 
       <Modal visible={full} animationType="fade" statusBarTranslucent navigationBarTranslucent supportedOrientations={['portrait', 'landscape']} onRequestClose={exitFull}>
-        <GardenView fill state={fullState} onMessage={onMessage} />
+        <View ref={fullRef} collapsable={false} style={{ flex: 1 }}>
+          <GardenView fill state={fullState} onMessage={onMessage} />
+        </View>
       </Modal>
 
       <PalManager kind={manage || 'friends'} open={!!manage} onClose={() => setManage('')} night={night} />
